@@ -12,9 +12,10 @@ h1{margin:14px 0 0;color:var(--accent)}
 h2{margin:2px 0 8px;font-size:17px;color:#aab3e0;font-weight:normal}
 #info{font-size:16px;margin:8px;line-height:1.5}
 #grid{display:grid;gap:6px;justify-content:center;margin:14px auto;width:min(94vw,520px)}
-.tile{aspect-ratio:1;background:var(--tile);border:2px solid var(--border);border-radius:12px;position:relative;cursor:pointer;padding:0;transition:box-shadow .3s;overflow:hidden}
+.tile{aspect-ratio:1;background:var(--tile);border:2px solid var(--border);border-radius:12px;position:relative;cursor:pointer;padding:0;transition:box-shadow .3s,opacity .3s;overflow:hidden}
 .tile.lit{box-shadow:0 0 18px var(--accent)}
 .tile.lockedTile{border-style:dashed;cursor:not-allowed}
+#grid.dark .tile:not(.lit){opacity:.16}
 .tile svg{width:100%;height:100%;display:block;transition:transform .25s ease}
 .icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,38px);pointer-events:none}
 .icon.off{opacity:.4;filter:grayscale(1)}
@@ -24,7 +25,9 @@ button.big{background:var(--accent);border:0;padding:12px 20px;border-radius:24p
 button.daily{background:#ff8a3d;color:#fff;font-size:18px;padding:14px 26px}
 button.share{background:#25d366;color:#fff}
 button.challenge{background:#e53935;color:#fff}
+#langBtn{position:fixed;top:10px;right:10px;z-index:50;background:var(--tile);color:#fff;border:2px solid var(--accent);border-radius:20px;padding:8px 14px;font-size:15px;font-weight:bold;cursor:pointer}
 #msg{font-size:20px;min-height:30px;color:var(--accent);font-weight:bold}
+#msg img{width:min(80vw,340px);border-radius:16px;margin-top:10px;border:3px solid var(--accent)}
 #reward{background:#3a2c05;border:2px solid var(--accent);border-radius:16px;width:min(90vw,440px);margin:10px auto;padding:12px;font-size:18px;display:none}
 #levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(94vw,480px);margin:16px auto}
 .area{grid-column:1/-1;text-align:left;font-size:19px;font-weight:bold;color:var(--accent);margin-top:8px}
@@ -49,19 +52,19 @@ button.challenge{background:#e53935;color:#fff}
 </style>
 </head>
 <body>
+<button id="langBtn" onclick="toggleLang()">EN</button>
 <h1>🪔 Jhony's Game</h1>
-<h2>Chiragh Jalao</h2>
+<h2 id="subtitle"></h2>
 
 <div id="menuPage">
   <div id="reward"></div>
   <div id="help" style="display:none">
-    Taar pe tap karo, wo ghumegi. ⚡ wale dabbe se bijli har chiragh 🪔 tak pohncha do, bas jeet gaye!<br>
-    🔒 wala dabba ghumta nahi, wo pehle se sahi laga hai.<br>
-    <button class="big" onclick="closeHelp()">Samajh gaya 👍</button>
+    <span id="helpText"></span><br>
+    <button class="big" id="btnUnderstood" onclick="closeHelp()"></button>
   </div>
   <div style="margin:8px">
-    <input id="nameInput" placeholder="Apna naam likho" maxlength="20">
-    <button class="big" onclick="saveName()">Naam Save</button>
+    <input id="nameInput" maxlength="20">
+    <button class="big" id="btnSaveName" onclick="saveName()"></button>
   </div>
   <div id="streak" style="font-size:18px;margin:6px"></div>
   <button class="big daily" id="dailyBtn" onclick="startDaily()"></button>
@@ -70,33 +73,33 @@ button.challenge{background:#e53935;color:#fff}
   <div id="levels"></div>
   <div id="shop"></div>
   <div id="themes"></div>
-  <button class="big" id="installBtn" style="display:none" onclick="installApp()">📲 Mobile pe lagao</button>
-  <button class="big" id="sndBtn" onclick="toggleSound()">🔊 Awaz On</button>
-  <button class="big" onclick="showHelp()">❓ Kaise Khelain</button>
+  <button class="big" id="installBtn" style="display:none" onclick="installApp()"></button>
+  <button class="big" id="sndBtn" onclick="toggleSound()"></button>
+  <button class="big" id="musicBtn" onclick="toggleMusic()"></button>
+  <button class="big" id="darkBtn" onclick="toggleDark()"></button>
+  <button class="big" id="btnHow" onclick="showHelp()"></button>
 </div>
 
 <div id="gamePage" style="display:none">
   <div id="info"></div>
   <div id="msg"></div>
   <div id="grid"></div>
-  <button class="big" onclick="showMenu()">⬅ Level</button>
-  <button class="big" onclick="restart()">Dobara Shuru</button>
+  <button class="big" id="btnLevels" onclick="showMenu()"></button>
+  <button class="big" id="btnRestart" onclick="restart()"></button>
   <button class="big" onclick="undo()">↩ Undo</button>
-  <button class="big" id="hintBtn" onclick="useHint()">💡 Hint (3)</button>
+  <button class="big" id="hintBtn" onclick="useHint()"></button>
   <button class="big" onclick="buyHint()">🪙 20 = Hint</button>
-  <br><button class="big challenge" onclick="shareChallenge()">⚔️ Dost ko Challenge</button>
+  <br><button class="big challenge" id="btnChallenge" onclick="shareChallenge()"></button>
 </div>
 
 <script>
 let level=1,size,tiles,moves,maxMoves,time,timer,over,hints,history=[];
 let audio=null,soundOn=true,dailyMode=false,rng=Math.random;
 let currentSeed=1,challengeMode=false,challengeTarget=0,challenger="";
+let lastStars=0,musicTimer=null,musicStep=0;
 const D=[[-1,0],[0,1],[1,0],[0,-1]];
 const TOTAL=100;
 const LINK="https://saqib4049766.github.io/Chirag-Jalao/";
-const AREAS=["🏘️ Mohalla","🛍️ Bazaar","🌳 Bagh","🌊 Nehar","⛰️ Pahar","🏰 Qila","🏜️ Sehra","🌅 Samandar","🌙 Chaand Nagar","☁️ Aasmaan"];
-function areaName(lv){ return AREAS[Math.floor((lv-1)/10)]; }
-function areaLevel(lv){ return ((lv-1)%10)+1; }
 
 let save=JSON.parse(localStorage.getItem("chiraghSave")||"{}");
 save.unlocked=save.unlocked||1;
@@ -111,58 +114,131 @@ save.rewardStreak=save.rewardStreak||0;
 save.skin=save.skin||0;
 save.ownedSkins=save.ownedSkins||[0];
 save.badges=save.badges||[];
+save.lang=save.lang||"ur";
+save.music=save.music||false;
+save.dark=save.dark||false;
 function saveGame(){ localStorage.setItem("chiraghSave",JSON.stringify(save)); }
+
+const L={
+ur:{subtitle:"Chiragh Jalao",help:"Taar pe tap karo, wo ghumegi. ⚡ wale dabbe se bijli har chiragh 🪔 tak pohncha do, bas jeet gaye!<br>🔒 wala dabba ghumta nahi, wo pehle se sahi laga hai.",
+understood:"Samajh gaya 👍",namePh:"Apna naam likho",saveName:"Naam Save",streak:"🔥 Roz ka silsila: ",days:" din",
+daily:"📅 Roz ka Khaas Level",totalStars:"Kul Star: ⭐ ",coins:"Sikke: 🪙 ",badges:"Tamghe:",
+shop:"Chiragh badlo, sikkon se khareedo:",wearing:"Laga hai ✓",wear:"Lagao",
+themes:"Rang badlo, star jama kar ke kholo:",install:"📲 Mobile pe lagao",soundOn:"🔊 Awaz On",soundOff:"🔇 Awaz Off",
+musicOn:"🎵 Music On",musicOff:"🎵 Music Off",darkOn:"🌑 Andhera On",darkOff:"🌑 Andhera Off",how:"❓ Kaise Khelain",
+levels:"⬅ Level",restart:"Dobara Shuru",challenge:"⚔️ Dost ko Challenge",moves:"Chaalain",timeWord:"Waqt",record:"🏆 Record",
+levelWord:"Level",won:"🎉 Jeet gaye! ",newRecord:" 🏆 Naya Record!",next:"Agla Level ▶",share:"💬 WhatsApp pe bhejo",
+challengeBtn:"⚔️ Challenge",photo:"📸 Jeet ki Tasveer",timeUp:"Waqt khatam! ⏰",movesUp:"Chaalain khatam! 😅",tryAgain:" Dobara Shuru dabao.",
+reward:"🎁 Roz ka inaam: ",reward2:"Lagatar ",reward3:" din, kal aur zyada milega!",thanks:"Shukriya 🎉",
+hintOut:"Hint khatam! 🪙 20 sikkon se aur lo.",coinsLow:"Sikke kam hain! Abhi 🪙 ",coinsLow2:" hain, jeetne pe milte hain.",
+needStars:" rang ke liye ",needStars2:" star chahiye, abhi ",needStars3:" hain.",needCoins:" ke liye 🪙 ",needCoins2:" chahiye, abhi ",
+nameOk:"Theek hai ",nameOk2:"! Ab share me tumhara naam aayega.",nameEmpty:"Naam khali hai.",
+installHelp:"Browser ke menu ⋮ me ja ke 'Add to Home screen' dabao.",newBadge:"🎉 Naya Tamgha: ",
+challengeMsg:" ne ",challengeMsg2:" chaalon me kiya tha, is se kam karo!",
+challengeWin:"<br>⚔️ Challenge jeet gaye! ",challengeWin2:" ke ",challengeWin3:" se kam, ",challengeWin4:" chaalain!",
+challengeDraw:"<br>⚔️ Barabar! Dono ki ",challengeDraw2:" chaalain.",
+challengeLose:"<br>⚔️ ",challengeLose2:" jeeta, us ki ",challengeLose3:" thi, tumhari ",challengeLose4:"."},
+en:{subtitle:"Light the Lamps",help:"Tap a wire to rotate it. Carry the power from ⚡ to every lamp 🪔 and you win!<br>🔒 tiles do not rotate, they are already correct.",
+understood:"Got it 👍",namePh:"Write your name",saveName:"Save Name",streak:"🔥 Daily streak: ",days:" days",
+daily:"📅 Daily Special Level",totalStars:"Total Stars: ⭐ ",coins:"Coins: 🪙 ",badges:"Badges:",
+shop:"Change your lamp, buy with coins:",wearing:"Equipped ✓",wear:"Equip",
+themes:"Change colors, unlock with stars:",install:"📲 Install on phone",soundOn:"🔊 Sound On",soundOff:"🔇 Sound Off",
+musicOn:"🎵 Music On",musicOff:"🎵 Music Off",darkOn:"🌑 Dark Mode On",darkOff:"🌑 Dark Mode Off",how:"❓ How to Play",
+levels:"⬅ Levels",restart:"Restart",challenge:"⚔️ Challenge a Friend",moves:"Moves",timeWord:"Time",record:"🏆 Record",
+levelWord:"Level",won:"🎉 You Won! ",newRecord:" 🏆 New Record!",next:"Next Level ▶",share:"💬 Send on WhatsApp",
+challengeBtn:"⚔️ Challenge",photo:"📸 Win Picture",timeUp:"Time up! ⏰",movesUp:"Out of moves! 😅",tryAgain:" Press Restart.",
+reward:"🎁 Daily reward: ",reward2:"Day ",reward3:" in a row, more tomorrow!",thanks:"Thanks 🎉",
+hintOut:"No hints left! Get more for 🪙 20.",coinsLow:"Not enough coins! You have 🪙 ",coinsLow2:", win levels to earn more.",
+needStars:" color needs ",needStars2:" stars, you have ",needStars3:".",needCoins:" needs 🪙 ",needCoins2:", you have ",
+nameOk:"Okay ",nameOk2:"! Your name will appear in shares.",nameEmpty:"Name is empty.",
+installHelp:"Open the browser menu ⋮ and tap 'Add to Home screen'.",newBadge:"🎉 New Badge: ",
+challengeMsg:" did it in ",challengeMsg2:" moves, do it in fewer!",
+challengeWin:"<br>⚔️ Challenge won! Fewer than ",challengeWin2:"'s ",challengeWin3:", you did ",challengeWin4:" moves!",
+challengeDraw:"<br>⚔️ Draw! Both took ",challengeDraw2:" moves.",
+challengeLose:"<br>⚔️ ",challengeLose2:" wins, theirs was ",challengeLose3:", yours ",challengeLose4:"."}
+};
+function s(k){ return L[save.lang][k]; }
+
+const AREAS={
+ur:["🏘️ Mohalla","🛍️ Bazaar","🌳 Bagh","🌊 Nehar","⛰️ Pahar","🏰 Qila","🏜️ Sehra","🌅 Samandar","🌙 Chaand Nagar","☁️ Aasmaan"],
+en:["🏘️ Neighborhood","🛍️ Bazaar","🌳 Garden","🌊 Canal","⛰️ Mountain","🏰 Fort","🏜️ Desert","🌅 Sea","🌙 Moon Town","☁️ Sky"]};
+function areaName(lv){ return AREAS[save.lang][Math.floor((lv-1)/10)]; }
+function areaLevel(lv){ return ((lv-1)%10)+1; }
+
+function applyLang(){
+  document.getElementById("langBtn").textContent=save.lang==="ur"?"EN":"اردو";
+  document.getElementById("subtitle").textContent=s("subtitle");
+  document.getElementById("helpText").innerHTML=s("help");
+  document.getElementById("btnUnderstood").textContent=s("understood");
+  document.getElementById("nameInput").placeholder=s("namePh");
+  document.getElementById("btnSaveName").textContent=s("saveName");
+  document.getElementById("installBtn").textContent=s("install");
+  document.getElementById("sndBtn").textContent=soundOn?s("soundOn"):s("soundOff");
+  document.getElementById("musicBtn").textContent=save.music?s("musicOn"):s("musicOff");
+  document.getElementById("darkBtn").textContent=save.dark?s("darkOn"):s("darkOff");
+  document.getElementById("btnHow").textContent=s("how");
+  document.getElementById("btnLevels").textContent=s("levels");
+  document.getElementById("btnRestart").textContent=s("restart");
+  document.getElementById("btnChallenge").textContent=s("challenge");
+  document.getElementById("hintBtn").textContent="💡 Hint ("+(hints||3)+")";
+}
+function toggleLang(){
+  save.lang=save.lang==="ur"?"en":"ur";
+  saveGame(); sndClick(); applyLang();
+  if(document.getElementById("gamePage").style.display!=="none") draw();
+  else showMenu();
+}
+function toggleDark(){
+  save.dark=!save.dark; saveGame(); sndClick(); applyLang();
+}
 function saveName(){
   save.name=document.getElementById("nameInput").value.trim();
   saveGame(); sndClick();
-  alert(save.name?("Theek hai "+save.name+"! Ab share me tumhara naam aayega."):"Naam khali hai.");
+  alert(save.name?(s("nameOk")+save.name+s("nameOk2")):s("nameEmpty"));
 }
 
 const SKINS=[
- {emoji:"🪔",name:"Chiragh",cost:0},
- {emoji:"🏮",name:"Laltain",cost:50},
- {emoji:"🕯️",name:"Mombatti",cost:100},
- {emoji:"💡",name:"Bulb",cost:150},
- {emoji:"🔥",name:"Aag",cost:250}
+ {emoji:"🪔",ur:"Chiragh",en:"Lamp",cost:0},
+ {emoji:"🏮",ur:"Laltain",en:"Lantern",cost:50},
+ {emoji:"🕯️",ur:"Mombatti",en:"Candle",cost:100},
+ {emoji:"💡",ur:"Bulb",en:"Bulb",cost:150},
+ {emoji:"🔥",ur:"Aag",en:"Fire",cost:250}
 ];
 function drawShop(){
   const box=document.getElementById("shop");
-  box.innerHTML="<div>Chiragh badlo, sikkon se khareedo:</div>";
-  SKINS.forEach((s,i)=>{
+  box.innerHTML="<div>"+s("shop")+"</div>";
+  SKINS.forEach((sk,i)=>{
     const owned=save.ownedSkins.includes(i);
     const b=document.createElement("button");
     b.className="skinBtn"+(save.skin===i?" selected":"");
-    b.innerHTML=s.emoji+"<small>"+s.name+"<br>"+(owned?(save.skin===i?"Laga hai ✓":"Lagao"):"🪙 "+s.cost)+"</small>";
+    b.innerHTML=sk.emoji+"<small>"+sk[save.lang]+"<br>"+(owned?(save.skin===i?s("wearing"):s("wear")):"🪙 "+sk.cost)+"</small>";
     b.onclick=()=>{
       if(owned){ save.skin=i; saveGame(); sndClick(); showMenu(); }
-      else if(save.coins>=s.cost){
-        save.coins-=s.cost; save.ownedSkins.push(i); save.skin=i;
+      else if(save.coins>=sk.cost){
+        save.coins-=sk.cost; save.ownedSkins.push(i); save.skin=i;
         saveGame(); sndCoin(); showMenu();
-      }else alert(s.name+" ke liye 🪙 "+s.cost+" chahiye, abhi "+save.coins+" hain.");
+      }else alert(sk[save.lang]+s("needCoins")+sk.cost+s("needCoins2")+save.coins+".");
     };
     box.appendChild(b);
   });
 }
-
 function badgeList(){
   const done=Object.keys(save.stars).length;
-  return [
-   {id:"first",icon:"🏅",name:"Pehli Jeet",got:done>=1},
-   {id:"ten",icon:"🎖️",name:"10 Level",got:done>=10},
-   {id:"fifty",icon:"🏆",name:"50 Level",got:done>=50},
-   {id:"stars50",icon:"⭐",name:"50 Star",got:totalStars()>=50},
-   {id:"streak7",icon:"🔥",name:"7 Din Silsila",got:streak()>=7||save.rewardStreak>=7},
-   {id:"coins200",icon:"🪙",name:"200 Sikke",got:save.coins>=200}
-  ];
+  const names={ur:["Pehli Jeet","10 Level","50 Level","50 Star","7 Din Silsila","200 Sikke"],
+               en:["First Win","10 Levels","50 Levels","50 Stars","7 Day Streak","200 Coins"]};
+  const icons=["🏅","🎖️","🏆","⭐","🔥","🪙"];
+  const gots=[done>=1,done>=10,done>=50,totalStars()>=50,streak()>=7||save.rewardStreak>=7,save.coins>=200];
+  const ids=["first","ten","fifty","stars50","streak7","coins200"];
+  return ids.map((id,i)=>({id:id,icon:icons[i],name:names[save.lang][i],got:gots[i]}));
 }
 function drawBadges(){
   const box=document.getElementById("badges");
-  box.innerHTML="<div>Tamghe:</div>";
+  box.innerHTML="<div>"+s("badges")+"</div>";
   badgeList().forEach(b=>{
-    const s=document.createElement("span");
-    s.className="badge "+(b.got?"got":"locked");
-    s.textContent=b.icon+" "+b.name;
-    box.appendChild(s);
+    const el=document.createElement("span");
+    el.className="badge "+(b.got?"got":"locked");
+    el.textContent=b.icon+" "+b.name;
+    box.appendChild(el);
   });
 }
 function checkNewBadges(){
@@ -196,14 +272,14 @@ window.addEventListener("beforeinstallprompt",e=>{
 });
 function installApp(){
   if(installEvent) installEvent.prompt();
-  else alert("Browser ke menu ⋮ me ja ke 'Add to Home screen' dabao.");
+  else alert(s("installHelp"));
 }
 
 const THEMES=[
- {name:"Neela",need:0,bg:"#0b1026",tile:"#1a2145",border:"#39406e",accent:"#ffd54f",wireOff:"#5a6396"},
- {name:"Hara",need:10,bg:"#06231a",tile:"#0e3a2a",border:"#1f6b4d",accent:"#7dffb0",wireOff:"#4d8a6d"},
- {name:"Gulabi",need:25,bg:"#2b0a24",tile:"#47153c",border:"#7d2a68",accent:"#ff9de2",wireOff:"#96507f"},
- {name:"Sunehra",need:50,bg:"#2a1d03",tile:"#4a3408",border:"#8a6414",accent:"#ffe082",wireOff:"#a07f3a"}
+ {ur:"Neela",en:"Blue",need:0,bg:"#0b1026",tile:"#1a2145",border:"#39406e",accent:"#ffd54f",wireOff:"#5a6396"},
+ {ur:"Hara",en:"Green",need:10,bg:"#06231a",tile:"#0e3a2a",border:"#1f6b4d",accent:"#7dffb0",wireOff:"#4d8a6d"},
+ {ur:"Gulabi",en:"Pink",need:25,bg:"#2b0a24",tile:"#47153c",border:"#7d2a68",accent:"#ff9de2",wireOff:"#96507f"},
+ {ur:"Sunehra",en:"Golden",need:50,bg:"#2a1d03",tile:"#4a3408",border:"#8a6414",accent:"#ffe082",wireOff:"#a07f3a"}
 ];
 function totalStars(){ return Object.values(save.stars).reduce((a,b)=>a+b,0); }
 function applyTheme(i){
@@ -214,7 +290,7 @@ function applyTheme(i){
 }
 function drawThemes(){
   const box=document.getElementById("themes");
-  box.innerHTML="<div>Rang badlo, star jama kar ke kholo:</div>";
+  box.innerHTML="<div>"+s("themes")+"</div>";
   THEMES.forEach((t,i)=>{
     const locked=totalStars()<t.need;
     const b=document.createElement("button");
@@ -222,7 +298,7 @@ function drawThemes(){
     b.style.background=t.tile; b.style.borderColor=t.accent;
     b.textContent=locked?"🔒":"🎨";
     b.onclick=()=>{
-      if(locked){ alert(t.name+" rang ke liye "+t.need+" star chahiye, abhi "+totalStars()+" hain."); return; }
+      if(locked){ alert(t[save.lang]+s("needStars")+t.need+s("needStars2")+totalStars()+s("needStars3")); return; }
       save.theme=i; saveGame(); applyTheme(i); sndClick(); showMenu();
     };
     box.appendChild(b);
@@ -247,9 +323,9 @@ function dailyReward(){
   saveGame();
   const box=document.getElementById("reward");
   box.style.display="block";
-  box.innerHTML="🎁 Roz ka inaam: <b>+🪙 "+got+"</b><br>"+
-    "Lagatar "+save.rewardStreak+" din, kal aur zyada milega!"+
-    '<br><button class="big" onclick="this.parentElement.style.display=\'none\';sndCoin()">Shukriya 🎉</button>';
+  box.innerHTML=s("reward")+"<b>+🪙 "+got+"</b><br>"+
+    s("reward2")+save.rewardStreak+s("reward3")+
+    '<br><button class="big" onclick="this.parentElement.style.display=\'none\';sndCoin()">'+s("thanks")+'</button>';
 }
 function seeded(seed){
   return function(){
@@ -264,14 +340,14 @@ function closeHelp(){
   document.getElementById("help").style.display="none";
   save.seenHelp=true; saveGame(); sndClick();
 }
-function beep(freq,dur,type,delay){
+function beep(freq,dur,type,delay,vol){
   if(!soundOn) return;
   if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
   if(audio.state==="suspended") audio.resume();
   const t=audio.currentTime+(delay||0);
   const o=audio.createOscillator(),g=audio.createGain();
   o.type=type||"sine"; o.frequency.value=freq;
-  g.gain.setValueAtTime(0.18,t);
+  g.gain.setValueAtTime(vol||0.18,t);
   g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   o.connect(g); g.connect(audio.destination);
   o.start(t); o.stop(t+dur);
@@ -284,21 +360,37 @@ function sndTick(){ beep(1200,0.05,"square"); }
 function sndCoin(){ beep(1568,0.1,"square"); beep(2093,0.2,"square",0.09); }
 function sndLock(){ beep(220,0.12,"square"); }
 function toggleSound(){
-  soundOn=!soundOn;
-  document.getElementById("sndBtn").textContent=soundOn?"🔊 Awaz On":"🔇 Awaz Off";
+  soundOn=!soundOn; applyLang();
   if(soundOn) sndClick();
 }
+function startMusic(){
+  stopMusic();
+  const notes=[262,330,392,440,392,330,294,330];
+  musicTimer=setInterval(()=>{
+    if(save.music) beep(notes[musicStep%notes.length],0.55,"sine",0,0.045);
+    musicStep++;
+  },620);
+}
+function stopMusic(){ if(musicTimer) clearInterval(musicTimer); musicTimer=null; }
+function toggleMusic(){
+  save.music=!save.music; saveGame(); applyLang();
+  if(save.music){ sndClick(); startMusic(); } else stopMusic();
+}
+document.addEventListener("click",function once(){
+  if(save.music&&!musicTimer) startMusic();
+},{once:true});
+
 function confetti(){
   const colors=["#ffd54f","#ff8a3d","#25d366","#4fc3f7","#ff9de2"];
   for(let i=0;i<90;i++){
-    const s=document.createElement("div");
-    s.className="confetti";
-    s.style.left=Math.random()*100+"vw";
-    s.style.background=colors[i%colors.length];
-    s.style.animationDuration=(1.6+Math.random()*1.6)+"s";
-    s.style.animationDelay=(Math.random()*0.5)+"s";
-    document.body.appendChild(s);
-    setTimeout(()=>s.remove(),3800);
+    const el=document.createElement("div");
+    el.className="confetti";
+    el.style.left=Math.random()*100+"vw";
+    el.style.background=colors[i%colors.length];
+    el.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    el.style.animationDelay=(Math.random()*0.5)+"s";
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3800);
   }
   if(navigator.vibrate) navigator.vibrate([120,60,120,60,250]);
 }
@@ -308,14 +400,15 @@ function showMenu(){
   document.getElementById("gamePage").style.display="none";
   document.getElementById("menuPage").style.display="block";
   document.getElementById("nameInput").value=save.name;
+  applyLang();
   if(!save.seenHelp) showHelp();
   dailyReward();
   const st=streak();
   document.getElementById("streak").textContent=
-    st>0?"🔥 Roz ka silsila: "+st+" din":"";
+    st>0?s("streak")+st+s("days"):"";
   const dst=save.daily[todayKey()]||0;
   document.getElementById("dailyBtn").textContent=
-    "📅 Roz ka Khaas Level"+(dst?"  "+"⭐".repeat(dst):"");
+    s("daily")+(dst?"  "+"⭐".repeat(dst):"");
   const box=document.getElementById("levels"); box.innerHTML="";
   for(let i=1;i<=TOTAL;i++){
     if(areaLevel(i)===1){
@@ -323,17 +416,17 @@ function showMenu(){
       h.className="area"; h.textContent=areaName(i);
       box.appendChild(h);
     }
-    const s=save.stars[i]||0;
+    const st2=save.stars[i]||0;
     const b=document.createElement("button");
     const locked=i>save.unlocked;
-    b.className="lv"+(locked?" locked":"")+(s?" done":"");
-    b.innerHTML=(locked?"🔒":areaLevel(i))+"<small>"+"⭐".repeat(s)+"☆".repeat(3-s)+"</small>"+
+    b.className="lv"+(locked?" locked":"")+(st2?" done":"");
+    b.innerHTML=(locked?"🔒":areaLevel(i))+"<small>"+"⭐".repeat(st2)+"☆".repeat(3-st2)+"</small>"+
       (save.records[i]?"<small>🏆 "+save.records[i]+"</small>":"");
     if(!locked) b.onclick=()=>{ sndClick(); start(i); };
     box.appendChild(b);
   }
   document.getElementById("totalStars").textContent=
-    "Kul Star: ⭐ "+totalStars()+" / "+(TOTAL*3)+"   •   Sikke: 🪙 "+save.coins;
+    s("totalStars")+totalStars()+" / "+(TOTAL*3)+"   •   "+s("coins")+save.coins;
   drawBadges();
   drawShop();
   drawThemes();
@@ -356,18 +449,19 @@ function restart(){
   else start(level,currentSeed);
 }
 function shareChallenge(){
-  const who=save.name||"Dost";
+  const who=save.name||(save.lang==="en"?"Friend":"Dost");
   const myMoves=moves>0?moves:(myRecord()||"?");
   const url=LINK+"?c="+currentSeed+"&l="+level+"&m="+myMoves+"&n="+encodeURIComponent(who);
-  const text="⚔️ "+who+" ka challenge! Jhony's Game me "+areaName(level)+" Level "+areaLevel(level)+
-    " maine "+myMoves+" chaalon me kiya. Wahi board hai, is se kam me kar ke dikhao! "+url;
+  const text=save.lang==="en"
+    ?"⚔️ Challenge from "+who+"! I did "+areaName(level)+" Level "+areaLevel(level)+" in "+myMoves+" moves in Jhony's Game. Same board, beat that! "+url
+    :"⚔️ "+who+" ka challenge! Jhony's Game me "+areaName(level)+" Level "+areaLevel(level)+" maine "+myMoves+" chaalon me kiya. Wahi board hai, is se kam me kar ke dikhao! "+url;
   window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
 function begin(sz){
   over=false; moves=0; size=sz; hints=3; history=[];
   document.getElementById("menuPage").style.display="none";
   document.getElementById("gamePage").style.display="block";
-  document.getElementById("hintBtn").textContent="💡 Hint ("+hints+")";
+  applyLang();
   maxMoves=size*size*2;
   time=45+size*15;
   makeBoard();
@@ -376,11 +470,11 @@ function begin(sz){
     if(!over){
       time--; drawInfo();
       if(time<=10&&time>0) sndTick();
-      if(time<=0) lose("Waqt khatam! ⏰");
+      if(time<=0) lose(s("timeUp"));
     }
   },1000);
   document.getElementById("msg").textContent=
-    challengeMode?("⚔️ "+challenger+" ne "+challengeTarget+" chaalon me kiya tha, is se kam karo!"):"";
+    challengeMode?("⚔️ "+challenger+s("challengeMsg")+challengeTarget+s("challengeMsg2")):"";
   draw();
 }
 function makeBoard(){
@@ -418,7 +512,7 @@ function makeBoard(){
     const count=Math.max(1,Math.floor(n*n*0.15));
     cand.slice(0,count).forEach(t=>{ t.locked=true; t.turns=0; });
   }
-  if(powered().every(x=>x)){ rng=seeded(currentSeed+7); currentSeed+=7; makeBoard(); }
+  if(powered().every(x=>x)){ currentSeed+=7; rng=seeded(currentSeed); makeBoard(); }
 }
 function conn(t){
   const rot=((t.turns%4)+4)%4;
@@ -427,7 +521,7 @@ function conn(t){
 function isCorrect(t){ return conn(t).join()===t.base.join(); }
 function useHint(){
   if(over) return;
-  if(hints<=0){ alert("Hint khatam! 🪙 20 sikkon se aur lo."); return; }
+  if(hints<=0){ alert(s("hintOut")); return; }
   const wrong=[];
   tiles.forEach((row,r)=>row.forEach((t,c)=>{ if(!t.locked&&!isCorrect(t)) wrong.push([r,c]); }));
   if(!wrong.length) return;
@@ -436,14 +530,13 @@ function useHint(){
   const t=tiles[r][c];
   t.turns+= (4-(((t.turns%4)+4)%4))%4 || 4;
   hints--; moves++;
-  document.getElementById("hintBtn").textContent="💡 Hint ("+hints+")";
+  applyLang();
   sndLamp(); draw(); checkEnd();
 }
 function buyHint(){
-  if(save.coins<20){ alert("Sikke kam hain! Abhi 🪙 "+save.coins+" hain, jeetne pe milte hain."); return; }
+  if(save.coins<20){ alert(s("coinsLow")+save.coins+s("coinsLow2")); return; }
   save.coins-=20; hints++; saveGame(); sndCoin();
-  document.getElementById("hintBtn").textContent="💡 Hint ("+hints+")";
-  drawInfo();
+  applyLang(); drawInfo();
 }
 function undo(){
   if(over||!history.length) return;
@@ -480,13 +573,14 @@ function myRecord(){
 function drawInfo(){
   const rec=myRecord();
   document.getElementById("info").textContent=
-    (dailyMode?"📅 Roz ka Level":areaName(level)+" Level "+areaLevel(level))+
-    "  •  Chaalain: "+moves+"/"+maxMoves+"  •  Waqt: "+time+"s"+
-    "  •  🪙 "+save.coins+(rec?"  •  🏆 Record: "+rec:"");
+    (dailyMode?s("daily"):areaName(level)+" "+s("levelWord")+" "+areaLevel(level))+
+    "  •  "+s("moves")+": "+moves+"/"+maxMoves+"  •  "+s("timeWord")+": "+time+"s"+
+    "  •  🪙 "+save.coins+(rec?"  •  "+s("record")+": "+rec:"");
 }
 function draw(){
   drawInfo();
   const on=powered(),g=document.getElementById("grid");
+  g.className=save.dark?"dark":"";
   const accent=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
   const wireOff=getComputedStyle(document.documentElement).getPropertyValue("--wireOff").trim();
   g.style.gridTemplateColumns="repeat("+size+",1fr)";
@@ -526,15 +620,51 @@ function draw(){
 function checkEnd(){
   const ab=litCount();
   if(ab.lit===ab.lamps) setTimeout(win,280);
-  else if(moves>=maxMoves) lose("Chaalain khatam! 😅");
+  else if(moves>=maxMoves) lose(s("movesUp"));
 }
 function shareBtn(stars){
-  const who=save.name?save.name+" ne":"Maine";
-  const what=dailyMode?"aaj ka khaas level":areaName(level)+" Level "+areaLevel(level);
-  const text="🪔 "+who+" Jhony's Game me "+what+" "+moves+" chaalon me jeeta, "+"⭐".repeat(stars)+" mile! Tum kar sakte ho? "+LINK;
+  const who=save.name||(save.lang==="en"?"I":"Maine");
+  const what=dailyMode?(save.lang==="en"?"today's daily level":"aaj ka khaas level")
+    :areaName(level)+" "+s("levelWord")+" "+areaLevel(level);
+  const text=save.lang==="en"
+    ?"🪔 "+who+" won "+what+" in Jhony's Game in "+moves+" moves, "+"⭐".repeat(stars)+"! Can you? "+LINK
+    :"🪔 "+(save.name?save.name+" ne":"Maine")+" Jhony's Game me "+what+" "+moves+" chaalon me jeeta, "+"⭐".repeat(stars)+" mile! Tum kar sakte ho? "+LINK;
   return '<br><a href="https://wa.me/?text='+encodeURIComponent(text)+'" target="_blank">'+
-    '<button class="big share">💬 WhatsApp pe bhejo</button></a>'+
-    ' <button class="big challenge" onclick="shareChallenge()">⚔️ Challenge</button>';
+    '<button class="big share">'+s("share")+'</button></a>'+
+    ' <button class="big challenge" onclick="shareChallenge()">'+s("challengeBtn")+'</button>'+
+    ' <button class="big" onclick="makeCard()">'+s("photo")+'</button>';
+}
+function makeCard(){
+  const cv=document.createElement("canvas"); cv.width=cv.height=1080;
+  const x=cv.getContext("2d");
+  x.fillStyle="#0b1026"; x.fillRect(0,0,1080,1080);
+  x.strokeStyle="#ffd54f"; x.lineWidth=14; x.strokeRect(40,40,1000,1000);
+  x.textAlign="center";
+  x.font="300px serif"; x.fillText(SKINS[save.skin].emoji,540,380);
+  x.fillStyle="#ffd54f"; x.font="bold 92px sans-serif";
+  x.fillText("Jhony's Game",540,540);
+  x.fillStyle="#ffffff"; x.font="64px sans-serif";
+  const what=dailyMode?s("daily"):areaName(level)+" "+s("levelWord")+" "+areaLevel(level);
+  x.fillText(what,540,640);
+  x.font="110px sans-serif"; x.fillText("⭐".repeat(lastStars)+"☆".repeat(3-lastStars),540,780);
+  x.font="58px sans-serif";
+  x.fillText((save.name?save.name+"  •  ":"")+moves+" "+s("moves"),540,880);
+  x.fillStyle="#aab3e0"; x.font="40px sans-serif";
+  x.fillText("saqib4049766.github.io/Chirag-Jalao",540,970);
+  const img=document.createElement("img");
+  img.src=cv.toDataURL("image/png");
+  document.getElementById("msg").appendChild(document.createElement("br"));
+  document.getElementById("msg").appendChild(img);
+  cv.toBlob(function(blob){
+    const file=new File([blob],"jhonys-game.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"Jhony's Game"}).catch(function(){});
+    }else{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download="jhonys-game.png"; a.click();
+    }
+  });
+  sndCoin();
 }
 function win(){
   if(over) return;
@@ -542,15 +672,16 @@ function win(){
   let stars=1;
   if(moves<=size*size) stars=3;
   else if(moves<=size*size*1.5) stars=2;
+  lastStars=stars;
   const got=stars*10;
   save.coins+=got;
   const oldRec=myRecord();
   const newRec=!oldRec||moves<oldRec;
-  let extra=newRec?" 🏆 Naya Record!":"";
+  let extra=newRec?s("newRecord"):"";
   if(challengeMode){
-    extra+=moves<challengeTarget?("<br>⚔️ Challenge jeet gaye! "+challenger+" ke "+challengeTarget+" se kam, "+moves+" chaalain!")
-      :moves===challengeTarget?"<br>⚔️ Barabar! Dono ki "+moves+" chaalain."
-      :("<br>⚔️ "+challenger+" jeeta, us ki "+challengeTarget+" thi, tumhari "+moves+".");
+    extra+=moves<challengeTarget?(s("challengeWin")+challenger+s("challengeWin2")+challengeTarget+s("challengeWin3")+moves+s("challengeWin4"))
+      :moves===challengeTarget?(s("challengeDraw")+moves+s("challengeDraw2"))
+      :(s("challengeLose")+challenger+s("challengeLose2")+challengeTarget+s("challengeLose3")+moves+s("challengeLose4"));
   }
   if(dailyMode){
     if(stars>(save.daily[todayKey()]||0)) save.daily[todayKey()]=stars;
@@ -561,18 +692,18 @@ function win(){
     if(level>=save.unlocked&&level<TOTAL) save.unlocked=level+1;
   }
   const fresh=checkNewBadges();
-  if(fresh.length) extra+="<br>"+fresh.map(b=>"🎉 Naya Tamgha: "+b.icon+" "+b.name).join("<br>");
+  if(fresh.length) extra+="<br>"+fresh.map(b=>s("newBadge")+b.icon+" "+b.name).join("<br>");
   saveGame();
   document.getElementById("msg").innerHTML=
-    "🎉 Jeet gaye! "+"⭐".repeat(stars)+" +🪙"+got+extra+
-    (dailyMode?' <button class="big" onclick="showMenu()">⬅ Level</button>'
-      :' <button class="big" onclick="start(level+1)">Agla Level ▶</button>')+
+    s("won")+"⭐".repeat(stars)+" +🪙"+got+extra+
+    (dailyMode?' <button class="big" onclick="showMenu()">'+s("levels")+'</button>'
+      :' <button class="big" onclick="start(level+1)">'+s("next")+'</button>')+
     shareBtn(stars);
 }
 function lose(m){
   over=true; clearInterval(timer); sndLose();
   if(navigator.vibrate) navigator.vibrate(200);
-  document.getElementById("msg").textContent=m+" Dobara Shuru dabao.";
+  document.getElementById("msg").textContent=m+s("tryAgain");
 }
 applyTheme(save.theme);
 showMenu();
