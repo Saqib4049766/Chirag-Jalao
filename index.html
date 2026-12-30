@@ -2,7 +2,7 @@
 <html lang="ur">
 <head> <script src="https://bridge.playgama.com/v1/stable/playgama-bridge.js"></script>
 <script>if(window.bridge){bridge.initialize().then(function(){bridge.platform.sendMessage('game_ready')}).catch(function(){})}</script>
-<script>var __t=0;document.addEventListener('click',function(){__t++;if(__t>=5){__t=0;if(window.bridge&&bridge.advertisement){bridge.advertisement.showInterstitial()}}})</script><meta charset="UTF-8">
+<script>var _si=window.setInterval;window.setInterval=function(f,t){return _si(function(){try{if(window.bridge&&bridge.advertisement&&(bridge.advertisement.interstitialState=='opened'||bridge.advertisement.interstitialState=='loading'))return;}catch(e){}f();},t);};</script><script>var __t=0;document.addEventListener('click',function(){__t++;if(__t>=5){__t=0;if(window.bridge&&bridge.advertisement){bridge.advertisement.showInterstitial()}}})</script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1026">
 <title>Jhony's Game - Chiragh Jalao</title>
