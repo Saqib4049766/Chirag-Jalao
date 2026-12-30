@@ -12,22 +12,40 @@ h1{margin:14px 0 4px;color:#ffd54f}
 .tile{aspect-ratio:1;background:#1a2145;border:2px solid #39406e;border-radius:12px;position:relative;cursor:pointer;padding:0}
 .tile svg{width:100%;height:100%;display:block}
 .icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,38px);pointer-events:none}
-button.big{background:#ffd54f;border:0;padding:12px 24px;border-radius:24px;font-size:17px;font-weight:bold;cursor:pointer;margin:4px}
-#msg{font-size:20px;min-height:28px;color:#ffd54f;font-weight:bold}
+button.big{background:#ffd54f;border:0;padding:12px 22px;border-radius:24px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px}
+#msg{font-size:20px;min-height:30px;color:#ffd54f;font-weight:bold}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(94vw,480px);margin:16px auto}
+.lv{background:#1a2145;border:2px solid #39406e;color:#fff;border-radius:14px;padding:10px 2px;font-size:19px;font-weight:bold;cursor:pointer}
+.lv small{display:block;font-size:13px;margin-top:3px;letter-spacing:2px}
+.lv.locked{opacity:.35;cursor:not-allowed}
+.lv.done{border-color:#ffd54f}
 </style>
 </head>
 <body>
 <h1>🪔 Chiragh Jalao</h1>
-<div id="info"></div>
-<div id="msg"></div>
-<div id="grid"></div>
-<button class="big" onclick="start(level)">Dobara Shuru</button>
-<button class="big" id="sndBtn" onclick="toggleSound()">🔊 Awaz On</button>
+
+<div id="menuPage">
+  <div id="totalStars"></div>
+  <div id="levels"></div>
+  <button class="big" id="sndBtn" onclick="toggleSound()">🔊 Awaz On</button>
+</div>
+
+<div id="gamePage" style="display:none">
+  <div id="info"></div>
+  <div id="msg"></div>
+  <div id="grid"></div>
+  <button class="big" onclick="showMenu()">⬅ Level</button>
+  <button class="big" onclick="start(level)">Dobara Shuru</button>
+</div>
 
 <script>
 let level=1,size,tiles,moves,maxMoves,time,timer,over;
 let audio=null,soundOn=true;
 const D=[[-1,0],[0,1],[1,0],[0,-1]];
+const TOTAL=50;
+
+let save=JSON.parse(localStorage.getItem("chiraghSave")||'{"unlocked":1,"stars":{}}');
+function saveGame(){ localStorage.setItem("chiraghSave",JSON.stringify(save)); }
 
 function beep(freq,dur,type,delay){
   if(!soundOn) return;
@@ -52,8 +70,28 @@ function toggleSound(){
   if(soundOn) sndClick();
 }
 
+function showMenu(){
+  clearInterval(timer);
+  document.getElementById("gamePage").style.display="none";
+  document.getElementById("menuPage").style.display="block";
+  const box=document.getElementById("levels"); box.innerHTML="";
+  let total=0;
+  for(let i=1;i<=TOTAL;i++){
+    const st=save.stars[i]||0; total+=st;
+    const b=document.createElement("button");
+    const locked=i>save.unlocked;
+    b.className="lv"+(locked?" locked":"")+(st?" done":"");
+    b.innerHTML=(locked?"🔒":i)+"<small>"+"⭐".repeat(st)+"☆".repeat(3-st)+"</small>";
+    if(!locked) b.onclick=()=>{ sndClick(); start(i); };
+    box.appendChild(b);
+  }
+  document.getElementById("totalStars").textContent="Kul Star: ⭐ "+total+" / "+(TOTAL*3);
+}
+
 function start(lv){
   level=lv; over=false; moves=0;
+  document.getElementById("menuPage").style.display="none";
+  document.getElementById("gamePage").style.display="block";
   size=Math.min(3+Math.floor((lv-1)/3),7);
   maxMoves=size*size*2;
   time=45+size*15;
@@ -157,14 +195,21 @@ function draw(){
 
 function win(){
   over=true; clearInterval(timer); sndWin();
+  let stars=1;
+  if(moves<=size*size) stars=3;
+  else if(moves<=size*size*1.5) stars=2;
+  if(stars>(save.stars[level]||0)) save.stars[level]=stars;
+  if(level>=save.unlocked&&level<TOTAL) save.unlocked=level+1;
+  saveGame();
   document.getElementById("msg").innerHTML=
-    '🎉 Jeet gaye! <button class="big" onclick="start(level+1)">Agla Level ▶</button>';
+    "🎉 Jeet gaye! "+"⭐".repeat(stars)+
+    ' <button class="big" onclick="start(level+1)">Agla Level ▶</button>';
 }
 function lose(m){
   over=true; clearInterval(timer); sndLose();
   document.getElementById("msg").textContent=m+" Dobara Shuru dabao.";
 }
-start(1);
+showMenu();
 </script>
 </body>
 </html>
