@@ -1,68 +1,170 @@
-<!doctype html>
-<html lang="ur-Latn">
+<!DOCTYPE html>
+<html lang="ur">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chiragh Jalao</title>
-<meta name="claude:search" content="Chiragh Jalao is a tile-rotating puzzle game in Roman Urdu. Tap wires to turn them until power from the source lights every lamp. Levels grow larger and moves are counted.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#dfeee8;--ink:#14332e;--tile:#fff;--off:#8aa39d;--on:#f29f05}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f2320;--ink:#e6f4ef;--tile:#1b3833;--off:#5f7c75;--on:#ffc43d}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f2320;--ink:#e6f4ef;--tile:#1b3833;--off:#5f7c75;--on:#ffc43d}
-html{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;text-align:center;padding:16px}
-h1{margin:4px 0;font-size:34px}
-p{margin:6px auto;max-width:34ch;line-height:1.4}
-#board{display:grid;gap:4px;width:min(100%,440px,64vh);margin:14px auto}
-.t{aspect-ratio:1;border:0;padding:0;border-radius:8px;background:var(--tile);color:var(--off);touch-action:manipulation}
-.t.on{color:var(--on)}
-.t svg{display:block;width:100%;height:100%;transition:transform .15s}
-.t:focus-visible{outline:3px solid var(--on)}
-#next{font:800 20px system-ui,sans-serif;background:var(--on);color:#14332e;border:0;border-radius:12px;padding:12px 28px}
-@media (prefers-reduced-motion:reduce){.t svg{transition:none}}
+body{margin:0;background:#0b1026;color:#fff;font-family:sans-serif;text-align:center}
+h1{margin:14px 0 4px;color:#ffd54f}
+#info{font-size:17px;margin:8px}
+#grid{display:grid;gap:6px;justify-content:center;margin:14px auto;width:min(94vw,520px)}
+.tile{aspect-ratio:1;background:#1a2145;border:2px solid #39406e;border-radius:12px;position:relative;cursor:pointer;padding:0}
+.tile svg{width:100%;height:100%;display:block}
+.icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,38px);pointer-events:none}
+button.big{background:#ffd54f;border:0;padding:12px 24px;border-radius:24px;font-size:17px;font-weight:bold;cursor:pointer;margin:4px}
+#msg{font-size:20px;min-height:28px;color:#ffd54f;font-weight:bold}
 </style>
 </head>
 <body>
-<h1>Chiragh Jalao</h1>
-<p>Taaron ko tap kar ke ghumao, taake bijli wale dabbe se har chiragh roshan ho jaye.</p>
-<p id="info" aria-live="polite"></p>
-<div id="board"></div>
-<button id="next">Naya puzzle</button>
+<h1>🪔 Chiragh Jalao</h1>
+<div id="info"></div>
+<div id="msg"></div>
+<div id="grid"></div>
+<button class="big" onclick="start(level)">Dobara Shuru</button>
+<button class="big" id="sndBtn" onclick="toggleSound()">🔊 Awaz On</button>
+
 <script>
-const B=document.getElementById('board'),info=document.getElementById('info'),next=document.getElementById('next');
-const D=[[0,-1],[1,0],[0,1],[-1,0]],END=[[50,0],[100,50],[50,100],[0,50]];
-let level=1,n,m,turn,els,src,moves,won;
-try{level=+localStorage.getItem('chiraghLevel')||1}catch(e){}
-const rot=v=>((v<<1)|(v>>3))&15;
-function make(){
-n=Math.min(3+Math.floor((level-1)/2),7);m=Array(n*n).fill(0);moves=0;won=false;src=Math.floor(n*n/2);
-const seen=new Set([src]),list=[src];
-while(seen.size<n*n){const k=Math.random()<.7?list.length-1:Math.random()*list.length|0,a=list[k];
-const o=[0,1,2,3].map(d=>{const x=a%n+D[d][0],y=(a/n|0)+D[d][1];return x>=0&&y>=0&&x<n&&y<n&&!seen.has(y*n+x)?[d,y*n+x]:null}).filter(Boolean);
-if(!o.length){list.splice(k,1);continue}
-const [d,b]=o[Math.random()*o.length|0];m[a]|=1<<d;m[b]|=1<<((d+2)%4);seen.add(b);list.push(b)}
-const base=m.slice();
-do{m=base.map(v=>{for(let r=Math.random()*4|0;r--;)v=rot(v);return v})}while(lit().size===n*n);
-turn=Array(n*n).fill(0);B.style.gridTemplateColumns=`repeat(${n},1fr)`;B.innerHTML='';
-els=m.map((v,i)=>{const b=document.createElement('button');b.className='t';b.setAttribute('aria-label','Tile '+(i+1));
-const ends=[0,1,2,3].filter(d=>v>>d&1);
-let s=ends.map(d=>`<path d="M50 50L${END[d]}" stroke="currentColor" stroke-width="14"/>`).join('')+'<circle cx="50" cy="50" r="7" fill="currentColor"/>';
-if(ends.length===1&&i!==src)s+='<circle cx="50" cy="50" r="23" fill="currentColor"/>';
-if(i===src)s+='<rect x="24" y="24" width="52" height="52" rx="8" fill="currentColor"/><path d="M56 30L38 54h12l-6 18 20-26H52z" fill="#14332e"/>';
-b.innerHTML=`<svg viewBox="0 0 100 100">${s}</svg>`;
-b.onclick=()=>{if(won)return;m[i]=rot(m[i]);turn[i]++;moves++;b.firstChild.style.transform=`rotate(${turn[i]*90}deg)`;show()};
-B.appendChild(b);return b});
-show()}
-function lit(){const s=new Set([src]),q=[src];
-while(q.length){const a=q.pop();for(let d=0;d<4;d++){if(!(m[a]>>d&1))continue;const x=a%n+D[d][0],y=(a/n|0)+D[d][1],b=y*n+x;
-if(x>=0&&y>=0&&x<n&&y<n&&!s.has(b)&&m[b]>>((d+2)%4)&1){s.add(b);q.push(b)}}}return s}
-function show(){const s=lit();els.forEach((e,i)=>e.classList.toggle('on',s.has(i)));
-won=s.size===n*n;
-info.textContent=won?`Shabash! Sab roshan, ${moves} chaalon mein.`:`Level ${level}, chaalein ${moves}`;
-next.textContent=won?'Agla level':'Naya puzzle';
-if(won){navigator.vibrate&&navigator.vibrate(80);try{localStorage.setItem('chiraghLevel',level+1)}catch(e){}}}
-next.onclick=()=>{if(won)level++;make()};
-make();
+let level=1,size,tiles,moves,maxMoves,time,timer,over;
+let audio=null,soundOn=true;
+const D=[[-1,0],[0,1],[1,0],[0,-1]];
+
+function beep(freq,dur,type,delay){
+  if(!soundOn) return;
+  if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==="suspended") audio.resume();
+  const t=audio.currentTime+(delay||0);
+  const o=audio.createOscillator(),g=audio.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.18,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(audio.destination);
+  o.start(t); o.stop(t+dur);
+}
+function sndClick(){ beep(600,0.07,"square"); }
+function sndLamp(){ beep(1046,0.18,"sine"); beep(1568,0.25,"sine",0.08); }
+function sndWin(){ [523,659,784,1046,1318].forEach((f,i)=>beep(f,0.3,"triangle",i*0.13)); }
+function sndLose(){ [392,330,262,196].forEach((f,i)=>beep(f,0.3,"sawtooth",i*0.16)); }
+function sndTick(){ beep(1200,0.05,"square"); }
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById("sndBtn").textContent=soundOn?"🔊 Awaz On":"🔇 Awaz Off";
+  if(soundOn) sndClick();
+}
+
+function start(lv){
+  level=lv; over=false; moves=0;
+  size=Math.min(3+Math.floor((lv-1)/3),7);
+  maxMoves=size*size*2;
+  time=45+size*15;
+  makeBoard();
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    if(!over){
+      time--; drawInfo();
+      if(time<=10&&time>0) sndTick();
+      if(time<=0) lose("Waqt khatam! ⏰");
+    }
+  },1000);
+  document.getElementById("msg").textContent="";
+  draw();
+}
+
+function makeBoard(){
+  const n=size, seen=Array.from({length:n},()=>Array(n).fill(false));
+  tiles=Array.from({length:n},()=>Array.from({length:n},()=>({base:[0,0,0,0],rot:0})));
+  const stack=[[Math.floor(n/2),Math.floor(n/2)]];
+  seen[stack[0][0]][stack[0][1]]=true;
+  while(stack.length){
+    const [r,c]=stack[stack.length-1];
+    const opts=[0,1,2,3].filter(d=>{
+      const nr=r+D[d][0],nc=c+D[d][1];
+      return nr>=0&&nc>=0&&nr<n&&nc<n&&!seen[nr][nc];
+    });
+    if(!opts.length){ stack.pop(); continue; }
+    const d=opts[Math.floor(Math.random()*opts.length)];
+    const nr=r+D[d][0],nc=c+D[d][1];
+    tiles[r][c].base[d]=1;
+    tiles[nr][nc].base[(d+2)%4]=1;
+    seen[nr][nc]=true;
+    stack.push([nr,nc]);
+  }
+  const sr=Math.floor(n/2),sc=Math.floor(n/2);
+  tiles.forEach((row,r)=>row.forEach((t,c)=>{
+    t.source=(r===sr&&c===sc);
+    t.lamp=!t.source&&t.base.reduce((a,b)=>a+b,0)===1;
+    t.rot=Math.floor(Math.random()*4);
+  }));
+  if(powered().every(x=>x)) makeBoard();
+}
+
+function conn(t){ return [0,1,2,3].map(d=>t.base[(d-t.rot+8)%4]); }
+
+function powered(){
+  const n=size,on=Array(n*n).fill(false);
+  const sr=Math.floor(n/2),sc=Math.floor(n/2);
+  const q=[[sr,sc]]; on[sr*n+sc]=true;
+  while(q.length){
+    const [r,c]=q.shift(),cn=conn(tiles[r][c]);
+    for(let d=0;d<4;d++){
+      if(!cn[d]) continue;
+      const nr=r+D[d][0],nc=c+D[d][1];
+      if(nr<0||nc<0||nr>=n||nc>=n||on[nr*n+nc]) continue;
+      if(conn(tiles[nr][nc])[(d+2)%4]){ on[nr*n+nc]=true; q.push([nr,nc]); }
+    }
+  }
+  return on;
+}
+
+function litCount(){
+  const on=powered(); let lamps=0,lit=0;
+  tiles.forEach((row,r)=>row.forEach((t,c)=>{
+    if(t.lamp){ lamps++; if(on[r*size+c]) lit++; }
+  }));
+  return {lamps:lamps,lit:lit};
+}
+
+function drawInfo(){
+  document.getElementById("info").textContent=
+    "Level "+level+"  •  Chaalain: "+moves+"/"+maxMoves+"  •  Waqt: "+time+"s";
+}
+
+function draw(){
+  drawInfo();
+  const on=powered(),g=document.getElementById("grid");
+  g.style.gridTemplateColumns="repeat("+size+",1fr)";
+  g.innerHTML="";
+  tiles.forEach((row,r)=>row.forEach((t,c)=>{
+    const b=document.createElement("button"); b.className="tile";
+    const cn=conn(t),col=on[r*size+c]?"#ffd54f":"#5a6396";
+    let lines="";
+    const pts=[[50,0],[100,50],[50,100],[0,50]];
+    cn.forEach((v,d)=>{ if(v) lines+='<line x1="50" y1="50" x2="'+pts[d][0]+'" y2="'+pts[d][1]+'" stroke="'+col+'" stroke-width="11" stroke-linecap="round"/>'; });
+    b.innerHTML='<svg viewBox="0 0 100 100">'+lines+'<circle cx="50" cy="50" r="8" fill="'+col+'"/></svg>'+
+      '<div class="icon">'+(t.source?"⚡":t.lamp?(on[r*size+c]?"🪔":"🌑"):"")+'</div>';
+    b.onclick=()=>{
+      if(over) return;
+      const pehle=litCount().lit;
+      t.rot=(t.rot+1)%4; moves++; draw();
+      const ab=litCount();
+      if(ab.lit>pehle) sndLamp(); else sndClick();
+      if(ab.lit===ab.lamps) win();
+      else if(moves>=maxMoves) lose("Chaalain khatam! 😅");
+    };
+    g.appendChild(b);
+  }));
+}
+
+function win(){
+  over=true; clearInterval(timer); sndWin();
+  document.getElementById("msg").innerHTML=
+    '🎉 Jeet gaye! <button class="big" onclick="start(level+1)">Agla Level ▶</button>';
+}
+function lose(m){
+  over=true; clearInterval(timer); sndLose();
+  document.getElementById("msg").textContent=m+" Dobara Shuru dabao.";
+}
+start(1);
 </script>
 </body>
 </html>
