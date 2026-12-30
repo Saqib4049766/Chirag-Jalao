@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiragh Jalao</title>
+<style>
+body{font-family:sans-serif;background:#1a120b;color:#ffd98a;text-align:center;margin:0;padding:20px}
+h1{margin:10px}
+#board{display:grid;grid-template-columns:repeat(5,60px);gap:10px;justify-content:center;margin:25px auto}
+.cell{width:60px;height:60px;font-size:34px;border:2px solid #8a5a1e;border-radius:14px;background:#2b1d10;cursor:pointer}
+.on{background:#5a3a08;box-shadow:0 0 18px #ffb52e}
+button{padding:12px 22px;font-size:17px;border:0;border-radius:10px;background:#ffb52e;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>🪔 Chiragh Jalao</h1>
+<p>Har chiragh pe tap karo. Sath walay bhi jalte bujhte hain.<br>Saaray chiragh jala do to jeet gaye!</p>
+<p>Chaalain: <b id="moves">0</b></p>
+<div id="board"></div>
+<p id="msg"></p>
+<button onclick="start()">Nayi Game</button>
+<script>
+let state=[],moves=0;
+const board=document.getElementById('board');
+function draw(){
+ board.innerHTML='';
+ state.forEach((v,i)=>{
+  let b=document.createElement('button');
+  b.className='cell'+(v?' on':'');
+  b.textContent=v?'🪔':'🌑';
+  b.onclick=()=>tap(i);
+  board.appendChild(b);
+ });
+ document.getElementById('moves').textContent=moves;
+ if(state.every(v=>v))document.getElementById('msg').textContent='🎉 Mubarak! Saaray chiragh jal gaye!';
+}
+function flip(i){
+ let r=Math.floor(i/5),c=i%5;
+ [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([x,y])=>{
+  if(x>=0&&x<5&&y>=0&&y<5)state[x*5+y]=!state[x*5+y];
+ });
+}
+function tap(i){moves++;flip(i);draw();}
+function start(){
+ state=Array(25).fill(true);moves=0;
+ document.getElementById('msg').textContent='';
+ for(let k=0;k<8;k++)flip(Math.floor(Math.random()*25));
+ if(state.every(v=>v))flip(12);
+ draw();
+}
+start();
+</script>
+</body>
+</html>
