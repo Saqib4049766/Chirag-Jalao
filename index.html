@@ -10,16 +10,21 @@
 body{margin:0;background:var(--bg);color:#fff;font-family:sans-serif;text-align:center;transition:background .4s}
 h1{margin:14px 0 0;color:var(--accent)}
 h2{margin:2px 0 8px;font-size:17px;color:#aab3e0;font-weight:normal}
-#info{font-size:17px;margin:8px}
+#info{font-size:16px;margin:8px;line-height:1.5}
 #grid{display:grid;gap:6px;justify-content:center;margin:14px auto;width:min(94vw,520px)}
 .tile{aspect-ratio:1;background:var(--tile);border:2px solid var(--border);border-radius:12px;position:relative;cursor:pointer;padding:0;transition:box-shadow .3s;overflow:hidden}
 .tile.lit{box-shadow:0 0 18px var(--accent)}
+.tile.lockedTile{border-style:dashed;cursor:not-allowed}
 .tile svg{width:100%;height:100%;display:block;transition:transform .25s ease}
 .icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,38px);pointer-events:none}
+.icon.off{opacity:.4;filter:grayscale(1)}
+.icon.on{filter:drop-shadow(0 0 8px var(--accent))}
+.lockBadge{position:absolute;top:2px;right:4px;font-size:15px;pointer-events:none}
 button.big{background:var(--accent);border:0;padding:12px 20px;border-radius:24px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px;color:#111}
 button.daily{background:#ff8a3d;color:#fff;font-size:18px;padding:14px 26px}
 button.share{background:#25d366;color:#fff}
 #msg{font-size:20px;min-height:30px;color:var(--accent);font-weight:bold}
+#reward{background:#3a2c05;border:2px solid var(--accent);border-radius:16px;width:min(90vw,440px);margin:10px auto;padding:12px;font-size:18px;display:none}
 #levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(94vw,480px);margin:16px auto}
 .lv{background:var(--tile);border:2px solid var(--border);color:#fff;border-radius:14px;padding:10px 2px;font-size:19px;font-weight:bold;cursor:pointer}
 .lv small{display:block;font-size:13px;margin-top:3px;letter-spacing:2px}
@@ -31,6 +36,8 @@ button.share{background:#25d366;color:#fff}
 #nameInput{font-size:17px;padding:11px;border-radius:24px;border:2px solid var(--border);background:var(--tile);color:#fff;text-align:center;width:180px}
 .confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:99;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.shake{animation:shake .15s 2}
 </style>
 </head>
 <body>
@@ -38,8 +45,10 @@ button.share{background:#25d366;color:#fff}
 <h2>Chiragh Jalao</h2>
 
 <div id="menuPage">
+  <div id="reward"></div>
   <div id="help" style="display:none">
     Taar pe tap karo, wo ghumegi. ⚡ wale dabbe se bijli har chiragh 🪔 tak pohncha do, bas jeet gaye!<br>
+    🔒 wala dabba ghumta nahi, wo pehle se sahi laga hai.<br>
     <button class="big" onclick="closeHelp()">Samajh gaya 👍</button>
   </div>
   <div style="margin:8px">
@@ -81,6 +90,9 @@ save.daily=save.daily||{};
 save.theme=save.theme||0;
 save.coins=save.coins||0;
 save.name=save.name||"";
+save.records=save.records||{};
+save.dailyRecord=save.dailyRecord||{};
+save.rewardStreak=save.rewardStreak||0;
 function saveGame(){ localStorage.setItem("chiraghSave",JSON.stringify(save)); }
 function saveName(){
   save.name=document.getElementById("nameInput").value.trim();
@@ -88,7 +100,6 @@ function saveName(){
   alert(save.name?("Theek hai "+save.name+"! Ab share me tumhara naam aayega."):"Naam khali hai.");
 }
 
-/* Home screen icon */
 (function(){
   const cv=document.createElement("canvas"); cv.width=cv.height=512;
   const x=cv.getContext("2d");
@@ -145,7 +156,6 @@ function drawThemes(){
     box.appendChild(b);
   });
 }
-
 function dateKey(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function todayKey(){ return dateKey(new Date()); }
 function streak(){
@@ -153,6 +163,21 @@ function streak(){
   if(!save.daily[dateKey(d)]) d.setDate(d.getDate()-1);
   while(save.daily[dateKey(d)]){ n++; d.setDate(d.getDate()-1); }
   return n;
+}
+function dailyReward(){
+  const today=todayKey();
+  if(save.lastReward===today) return;
+  const y=new Date(); y.setDate(y.getDate()-1);
+  save.rewardStreak=(save.lastReward===dateKey(y))?save.rewardStreak+1:1;
+  const got=Math.min(save.rewardStreak*10,70);
+  save.coins+=got;
+  save.lastReward=today;
+  saveGame();
+  const box=document.getElementById("reward");
+  box.style.display="block";
+  box.innerHTML="🎁 Roz ka inaam: <b>+🪙 "+got+"</b><br>"+
+    "Lagatar "+save.rewardStreak+" din, kal aur zyada milega!"+
+    '<br><button class="big" onclick="this.parentElement.style.display=\'none\';sndCoin()">Shukriya 🎉</button>';
 }
 function seeded(seed){
   return function(){
@@ -185,6 +210,7 @@ function sndWin(){ [523,659,784,1046,1318].forEach((f,i)=>beep(f,0.3,"triangle",
 function sndLose(){ [392,330,262,196].forEach((f,i)=>beep(f,0.3,"sawtooth",i*0.16)); }
 function sndTick(){ beep(1200,0.05,"square"); }
 function sndCoin(){ beep(1568,0.1,"square"); beep(2093,0.2,"square",0.09); }
+function sndLock(){ beep(220,0.12,"square"); }
 function toggleSound(){
   soundOn=!soundOn;
   document.getElementById("sndBtn").textContent=soundOn?"🔊 Awaz On":"🔇 Awaz Off";
@@ -210,6 +236,7 @@ function showMenu(){
   document.getElementById("menuPage").style.display="block";
   document.getElementById("nameInput").value=save.name;
   if(!save.seenHelp) showHelp();
+  dailyReward();
   const st=streak();
   document.getElementById("streak").textContent=
     st>0?"🔥 Roz ka silsila: "+st+" din":"";
@@ -222,7 +249,8 @@ function showMenu(){
     const b=document.createElement("button");
     const locked=i>save.unlocked;
     b.className="lv"+(locked?" locked":"")+(s?" done":"");
-    b.innerHTML=(locked?"🔒":i)+"<small>"+"⭐".repeat(s)+"☆".repeat(3-s)+"</small>";
+    b.innerHTML=(locked?"🔒":i)+"<small>"+"⭐".repeat(s)+"☆".repeat(3-s)+"</small>"+
+      (save.records[i]?"<small>🏆 "+save.records[i]+"</small>":"");
     if(!locked) b.onclick=()=>{ sndClick(); start(i); };
     box.appendChild(b);
   }
@@ -262,7 +290,7 @@ function begin(sz){
 }
 function makeBoard(){
   const n=size, seen=Array.from({length:n},()=>Array(n).fill(false));
-  tiles=Array.from({length:n},()=>Array.from({length:n},()=>({base:[0,0,0,0],turns:0})));
+  tiles=Array.from({length:n},()=>Array.from({length:n},()=>({base:[0,0,0,0],turns:0,locked:false})));
   const stack=[[Math.floor(n/2),Math.floor(n/2)]];
   seen[stack[0][0]][stack[0][1]]=true;
   while(stack.length){
@@ -285,6 +313,16 @@ function makeBoard(){
     t.lamp=!t.source&&t.base.reduce((a,b)=>a+b,0)===1;
     t.turns=Math.floor(rng()*4);
   }));
+  if(dailyMode||level>5){
+    const cand=[];
+    tiles.forEach((row,r)=>row.forEach((t,c)=>{ if(!t.source) cand.push(t); }));
+    for(let i=cand.length-1;i>0;i--){
+      const j=Math.floor(rng()*(i+1));
+      const tmp=cand[i]; cand[i]=cand[j]; cand[j]=tmp;
+    }
+    const count=Math.max(1,Math.floor(n*n*0.15));
+    cand.slice(0,count).forEach(t=>{ t.locked=true; t.turns=0; });
+  }
   if(powered().every(x=>x)) makeBoard();
 }
 function conn(t){
@@ -296,7 +334,7 @@ function useHint(){
   if(over) return;
   if(hints<=0){ alert("Hint khatam! 🪙 20 sikkon se aur lo."); return; }
   const wrong=[];
-  tiles.forEach((row,r)=>row.forEach((t,c)=>{ if(!isCorrect(t)) wrong.push([r,c]); }));
+  tiles.forEach((row,r)=>row.forEach((t,c)=>{ if(!t.locked&&!isCorrect(t)) wrong.push([r,c]); }));
   if(!wrong.length) return;
   const [r,c]=wrong[Math.floor(Math.random()*wrong.length)];
   history.push({r:r,c:c,turns:tiles[r][c].turns,moves:moves});
@@ -341,10 +379,15 @@ function litCount(){
   }));
   return {lamps:lamps,lit:lit};
 }
+function myRecord(){
+  return dailyMode?save.dailyRecord[todayKey()]:save.records[level];
+}
 function drawInfo(){
+  const rec=myRecord();
   document.getElementById("info").textContent=
     (dailyMode?"📅 Roz ka Level":"Level "+level)+
-    "  •  Chaalain: "+moves+"/"+maxMoves+"  •  Waqt: "+time+"s  •  🪙 "+save.coins;
+    "  •  Chaalain: "+moves+"/"+maxMoves+"  •  Waqt: "+time+"s"+
+    "  •  🪙 "+save.coins+(rec?"  •  🏆 Record: "+rec:"");
 }
 function draw(){
   drawInfo();
@@ -355,15 +398,23 @@ function draw(){
   g.innerHTML="";
   tiles.forEach((row,r)=>row.forEach((t,c)=>{
     const b=document.createElement("button");
-    b.className="tile"+(on[r*size+c]?" lit":"");
+    b.className="tile"+(on[r*size+c]?" lit":"")+(t.locked?" lockedTile":"");
     const col=on[r*size+c]?accent:wireOff;
     let lines="";
     const pts=[[50,0],[100,50],[50,100],[0,50]];
     t.base.forEach((v,d)=>{ if(v) lines+='<line x1="50" y1="50" x2="'+pts[d][0]+'" y2="'+pts[d][1]+'" stroke="'+col+'" stroke-width="11" stroke-linecap="round"/>'; });
+    const icon=t.source?'<div class="icon on">⚡</div>'
+      :t.lamp?'<div class="icon '+(on[r*size+c]?"on":"off")+'">🪔</div>':"";
     b.innerHTML='<svg viewBox="0 0 100 100" style="transform:rotate('+(t.turns*90)+'deg)">'+lines+'<circle cx="50" cy="50" r="8" fill="'+col+'"/></svg>'+
-      '<div class="icon">'+(t.source?"⚡":t.lamp?(on[r*size+c]?"🪔":"🌑"):"")+'</div>';
+      icon+(t.locked?'<div class="lockBadge">🔒</div>':"");
     b.onclick=()=>{
       if(over) return;
+      if(t.locked){
+        sndLock();
+        if(navigator.vibrate) navigator.vibrate(60);
+        b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+        return;
+      }
       const pehle=litCount().lit;
       history.push({r:r,c:c,turns:t.turns,moves:moves});
       t.turns++; moves++;
@@ -397,18 +448,23 @@ function win(){
   else if(moves<=size*size*1.5) stars=2;
   const got=stars*10;
   save.coins+=got;
+  const oldRec=myRecord();
+  const newRec=!oldRec||moves<oldRec;
+  const recText=newRec?" 🏆 Naya Record!":"";
   if(dailyMode){
     if(stars>(save.daily[todayKey()]||0)) save.daily[todayKey()]=stars;
+    if(newRec) save.dailyRecord[todayKey()]=moves;
     saveGame();
     document.getElementById("msg").innerHTML=
-      "🎉 Aaj ka level jeet gaye! "+"⭐".repeat(stars)+" +🪙"+got+
+      "🎉 Aaj ka level jeet gaye! "+"⭐".repeat(stars)+" +🪙"+got+recText+
       ' <button class="big" onclick="showMenu()">⬅ Level</button>'+shareBtn(stars);
   }else{
     if(stars>(save.stars[level]||0)) save.stars[level]=stars;
+    if(newRec) save.records[level]=moves;
     if(level>=save.unlocked&&level<TOTAL) save.unlocked=level+1;
     saveGame();
     document.getElementById("msg").innerHTML=
-      "🎉 Jeet gaye! "+"⭐".repeat(stars)+" +🪙"+got+
+      "🎉 Jeet gaye! "+"⭐".repeat(stars)+" +🪙"+got+recText+
       ' <button class="big" onclick="start(level+1)">Agla Level ▶</button>'+shareBtn(stars);
   }
 }
