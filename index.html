@@ -718,5 +718,17 @@ showMenu();
   }
 })();
 </script>
-</body>
+<button id="bigPlay" onclick="start(save.unlocked)">▶ PLAY</button>
+<style>
+#bigPlay{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;
+background:#ffd54f;color:#111;border:0;border-radius:20px;cursor:pointer;
+font-size:24px;font-weight:bold;padding:15px 52px;
+box-shadow:0 6px 24px rgba(255,213,79,.5)}
+</style>
+<script>
+setInterval(function(){
+  document.getElementById('bigPlay').style.display=
+    document.getElementById('menuPage').style.display=='none'?'none':'block';
+},400);
+</script></body>
 </html>
