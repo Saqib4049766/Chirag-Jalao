@@ -718,5 +718,28 @@ showMenu();
   }
 })();
 </script>
-</body>
+<style>
+button{font-size:22px!important;padding:16px 34px!important;border-radius:16px!important;
+font-weight:bold!important;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+#hint{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;
+background:rgba(0,0,0,.75);color:#ffd54f;padding:10px 18px;border-radius:14px;
+font-family:Arial;font-weight:bold;font-size:17px;text-align:center;pointer-events:none}
+</style>
+<div id="hint">🪔 Tap the lamps to light them all!</div>
+<script>
+<style>
+button{font-size:22px!important;padding:16px 34px!important;border-radius:16px!important;
+font-weight:bold!important;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+#hint{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;
+background:rgba(0,0,0,.75);color:#ffd54f;padding:10px 18px;border-radius:14px;
+font-family:Arial;font-weight:bold;font-size:17px;text-align:center;pointer-events:none}
+</style>
+<div id="hint">🪔 Tap the lamps to light them all!</div>
+<script>
+setTimeout(()=>{let h=document.getElementById('hint');
+if(h)h.innerText='⭐ Light all lamps to win the level!'},6000);
+setTimeout(()=>{let h=document.getElementById('hint');if(h)h.remove()},14000);
+</script></body>
 </html>
