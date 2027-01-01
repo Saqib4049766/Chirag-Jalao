@@ -1,745 +1,202 @@
 <!DOCTYPE html>
-<html lang="ur">
-<head> <script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
-<script>if(window.bridge){bridge.initialize().then(function(){bridge.platform.sendMessage('game_ready')}).catch(function(){})}</script>
-<script>var _si=window.setInterval;window.setInterval=function(f,t){return _si(function(){try{if(window.bridge&&bridge.advertisement&&(bridge.advertisement.interstitialState=='opened'||bridge.advertisement.interstitialState=='loading'))return;}catch(e){}f();},t);};</script><script>var __t=0;document.addEventListener('click',function(){__t++;if(__t>=5){__t=0;if(window.bridge&&bridge.advertisement){bridge.advertisement.showInterstitial()}}})</script><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1026">
-<title>Jhony's Game - Chiragh Jalao</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Chirag Jalao</title>
+<script src="https://bridge.playgama.com/v1/stable/playgama-bridge.js"></script>
+<script>
+window.addEventListener('load',function(){
+  if(window.bridge){bridge.initialize().then(function(){
+    console.log('Playgama ready');
+    if(bridge.platform&&bridge.platform.sendMessage)bridge.platform.sendMessage('game_ready');
+  }).catch(function(){});}
+});
+</script>
 <style>
-:root{--bg:#0b1026;--tile:#1a2145;--border:#39406e;--accent:#ffd54f;--wireOff:#5a6396}
-body{margin:0;background:var(--bg);color:#fff;font-family:sans-serif;text-align:center;transition:background .4s}
-h1{margin:14px 0 0;color:var(--accent)}
-h2{margin:2px 0 8px;font-size:17px;color:#aab3e0;font-weight:normal}
-#info{font-size:16px;margin:8px;line-height:1.5}
-#grid{display:grid;gap:6px;justify-content:center;margin:14px auto;width:min(94vw,520px)}
-.tile{aspect-ratio:1;background:var(--tile);border:2px solid var(--border);border-radius:12px;position:relative;cursor:pointer;padding:0;transition:box-shadow .3s,opacity .3s;overflow:hidden}
-.tile.lit{box-shadow:0 0 18px var(--accent)}
-.tile.lockedTile{border-style:dashed;cursor:not-allowed}
-#grid.dark .tile:not(.lit){opacity:.16}
-.tile svg{width:100%;height:100%;display:block;transition:transform .25s ease}
-.icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,7vw,38px);pointer-events:none}
-.icon.off{opacity:.4;filter:grayscale(1)}
-.icon.on{filter:drop-shadow(0 0 8px var(--accent))}
-.lockBadge{position:absolute;top:2px;right:4px;font-size:15px;pointer-events:none}
-button.big{background:var(--accent);border:0;padding:12px 20px;border-radius:24px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px;color:#111}
-button.daily{background:#ff8a3d;color:#fff;font-size:18px;padding:14px 26px}
-button.share{background:#25d366;color:#fff}
-button.challenge{background:#e53935;color:#fff}
-#langBtn{position:fixed;top:10px;right:10px;z-index:50;background:var(--tile);color:#fff;border:2px solid var(--accent);border-radius:20px;padding:8px 14px;font-size:15px;font-weight:bold;cursor:pointer}
-#msg{font-size:20px;min-height:30px;color:var(--accent);font-weight:bold}
-#msg img{width:min(80vw,340px);border-radius:16px;margin-top:10px;border:3px solid var(--accent)}
-#reward{background:#3a2c05;border:2px solid var(--accent);border-radius:16px;width:min(90vw,440px);margin:10px auto;padding:12px;font-size:18px;display:none}
-#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(94vw,480px);margin:16px auto}
-.area{grid-column:1/-1;text-align:left;font-size:19px;font-weight:bold;color:var(--accent);margin-top:8px}
-.lv{background:var(--tile);border:2px solid var(--border);color:#fff;border-radius:14px;padding:10px 2px;font-size:19px;font-weight:bold;cursor:pointer}
-.lv small{display:block;font-size:13px;margin-top:3px;letter-spacing:2px}
-.lv.locked{opacity:.35;cursor:not-allowed}
-.lv.done{border-color:var(--accent)}
-#help{background:var(--tile);border:2px solid var(--accent);border-radius:16px;width:min(90vw,440px);margin:12px auto;padding:14px;font-size:17px;line-height:1.5}
-.themeBtn{border:3px solid #fff3;width:52px;height:52px;border-radius:50%;cursor:pointer;margin:5px;font-size:20px}
-.themeBtn.locked{opacity:.35}
-.skinBtn{background:var(--tile);border:3px solid var(--border);color:#fff;border-radius:16px;padding:8px 10px;margin:5px;font-size:26px;cursor:pointer}
-.skinBtn small{display:block;font-size:13px}
-.skinBtn.selected{border-color:var(--accent)}
-.badge{display:inline-block;background:var(--tile);border:2px solid var(--border);border-radius:14px;padding:8px 10px;margin:4px;font-size:15px}
-.badge.locked{opacity:.35;filter:grayscale(1)}
-.badge.got{border-color:var(--accent)}
-#nameInput{font-size:17px;padding:11px;border-radius:24px;border:2px solid var(--border);background:var(--tile);color:#fff;text-align:center;width:180px}
-.confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:99;pointer-events:none;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-.shake{animation:shake .15s 2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at 50% 0,#3a2a12,#14100a 70%);color:#fff;text-align:center;min-height:100vh;padding:14px}
+h1{color:#ffd54f;margin:6px 0 2px;font-size:32px}
+.sub{color:#e8d9b0;margin:0 0 14px;font-size:15px}
+button{font-size:15px;padding:9px 16px;border:none;border-radius:12px;background:#2c2417;color:#ffd54f;font-weight:bold;cursor:pointer}
+input{padding:10px;border-radius:10px;border:1px solid #6b5626;background:#211a10;color:#fff;font-size:15px;width:150px}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:420px;margin:16px auto 90px}
+#levels button{height:58px;font-size:17px;background:#2c2417}
+#levels button.lock{opacity:.45}
+#play{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#ffd54f;color:#222;font-size:24px;padding:15px 52px;border-radius:18px;box-shadow:0 6px 24px rgba(255,213,79,.5);animation:pulse 1s infinite alternate}
+@keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.06)}}
+#board{display:grid;gap:4px;justify-content:center;margin:14px auto}
+.cell{width:56px;height:56px;background:#241c11;border-radius:10px;position:relative;cursor:pointer;font-size:26px;display:flex;align-items:center;justify-content:center}
+.cell.on{background:#5a4310;box-shadow:inset 0 0 14px #ffd54f}
+.pipe{position:absolute;background:#8a743f;border-radius:6px}
+.cell.on .pipe{background:#ffd54f}
+.p0{top:0;left:50%;width:10px;height:50%;transform:translateX(-50%)}
+.p1{right:0;top:50%;height:10px;width:50%;transform:translateY(-50%)}
+.p2{bottom:0;left:50%;width:10px;height:50%;transform:translateX(-50%)}
+.p3{left:0;top:50%;height:10px;width:50%;transform:translateY(-50%)}
+.ctr{position:absolute;width:14px;height:14px;border-radius:50%;background:#8a743f;left:50%;top:50%;transform:translate(-50%,-50%)}
+.cell.on .ctr{background:#ffd54f}
+.icon{position:relative;z-index:2;filter:grayscale(1);opacity:.55}
+.cell.on .icon{filter:none;opacity:1}
+.top{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+#msg{color:#ffd54f;font-weight:bold;min-height:22px}
+.hidden{display:none!important}
+@media(max-width:420px){.cell{width:48px;height:48px}}
 </style>
 </head>
 <body>
-<button id="langBtn" onclick="toggleLang()">EN</button>
-<h1>🪔 Jhony's Game</h1>
-<h2 id="subtitle"></h2>
 
-<div id="menuPage">
-  <div id="reward"></div>
-  <div id="help" style="display:none">
-    <span id="helpText"></span><br>
-    <button class="big" id="btnUnderstood" onclick="closeHelp()"></button>
+<div id="home">
+  <h1>🪔 Chirag Jalao</h1>
+  <p class="sub">Tap tiles to rotate them. Connect ⚡ to the lamps!</p>
+  <div class="top">
+    <input id="name" placeholder="Your name">
+    <button onclick="saveName()">Save Name</button>
+    <button onclick="start(dailyLevel())">🌙 Daily Level</button>
   </div>
-  <div style="margin:8px">
-    <input id="nameInput" maxlength="20">
-    <button class="big" id="btnSaveName" onclick="saveName()"></button>
-  </div>
-  <div id="streak" style="font-size:18px;margin:6px"></div>
-  <button class="big daily" id="dailyBtn" onclick="startDaily()"></button>
-  <div id="totalStars"></div>
-  <div id="badges"></div>
+  <p id="hello"></p>
   <div id="levels"></div>
-  <div id="shop"></div>
-  <div id="themes"></div>
-  <button class="big" id="installBtn" style="display:none" onclick="installApp()"></button>
-  <button class="big" id="sndBtn" onclick="toggleSound()"></button>
-  <button class="big" id="musicBtn" onclick="toggleMusic()"></button>
-  <button class="big" id="darkBtn" onclick="toggleDark()"></button>
-  <button class="big" id="btnHow" onclick="showHelp()"></button>
+  <button id="play" onclick="start(unlocked)">▶ PLAY</button>
 </div>
 
-<div id="gamePage" style="display:none">
-  <div id="info"></div>
-  <div id="msg"></div>
-  <div id="grid"></div>
-  <button class="big" id="btnLevels" onclick="showMenu()"></button>
-  <button class="big" id="btnRestart" onclick="restart()"></button>
-  <button class="big" onclick="undo()">↩ Undo</button>
-  <button class="big" id="hintBtn" onclick="useHint()"></button>
-  <button class="big" onclick="buyHint()">🪙 20 = Hint</button>
-  <br><button class="big challenge" id="btnChallenge" onclick="shareChallenge()"></button>
+<div id="game" class="hidden">
+  <h1 id="title">Level 1</h1>
+  <div class="top">
+    <button onclick="goHome()">🏠 Levels</button>
+    <span>Moves: <b id="moves">0</b></span>
+    <button onclick="start(cur)">↻ Restart</button>
+  </div>
+  <div id="board"></div>
+  <p id="msg"></p>
+  <button id="next" class="hidden" style="background:#ffd54f;color:#222;font-size:19px" onclick="start(cur+1)">Next Level ▶</button>
 </div>
 
 <script>
-let level=1,size,tiles,moves,maxMoves,time,timer,over,hints,history=[];
-let audio=null,soundOn=true,dailyMode=false,rng=Math.random;
-let currentSeed=1,challengeMode=false,challengeTarget=0,challenger="";
-let lastStars=0,musicTimer=null,musicStep=0;
-const D=[[-1,0],[0,1],[1,0],[0,-1]];
-const TOTAL=100;
-const LINK="https://saqib4049766.github.io/Chirag-Jalao/";
+const TOTAL=20;
+let unlocked=+localStorage.getItem('cj_unlocked')||1;
+let stars=JSON.parse(localStorage.getItem('cj_stars')||'{}');
+let cur=1,moves=0,grid=[],cols=4,rows=4,lamps=[];
+const DIRS=[[-1,0],[0,1],[1,0],[0,-1]]; // up right down left
+const TYPES={straight:[0,2],elbow:[0,1],tee:[0,1,2]};
 
-let save=JSON.parse(localStorage.getItem("chiraghSave")||"{}");
-save.unlocked=save.unlocked||1;
-save.stars=save.stars||{};
-save.daily=save.daily||{};
-save.theme=save.theme||0;
-save.coins=save.coins||0;
-save.name=save.name||"";
-save.records=save.records||{};
-save.dailyRecord=save.dailyRecord||{};
-save.rewardStreak=save.rewardStreak||0;
-save.skin=save.skin||0;
-save.ownedSkins=save.ownedSkins||[0];
-save.badges=save.badges||[];
-save.lang=save.lang||"ur";
-save.music=save.music||false;
-save.dark=save.dark||false;
-function saveGame(){ localStorage.setItem("chiraghSave",JSON.stringify(save)); }
-
-const L={
-ur:{subtitle:"Chiragh Jalao",help:"Taar pe tap karo, wo ghumegi. ⚡ wale dabbe se bijli har chiragh 🪔 tak pohncha do, bas jeet gaye!<br>🔒 wala dabba ghumta nahi, wo pehle se sahi laga hai.",
-understood:"Samajh gaya 👍",namePh:"Apna naam likho",saveName:"Naam Save",streak:"🔥 Roz ka silsila: ",days:" din",
-daily:"📅 Roz ka Khaas Level",totalStars:"Kul Star: ⭐ ",coins:"Sikke: 🪙 ",badges:"Tamghe:",
-shop:"Chiragh badlo, sikkon se khareedo:",wearing:"Laga hai ✓",wear:"Lagao",
-themes:"Rang badlo, star jama kar ke kholo:",install:"📲 Mobile pe lagao",soundOn:"🔊 Awaz On",soundOff:"🔇 Awaz Off",
-musicOn:"🎵 Music On",musicOff:"🎵 Music Off",darkOn:"🌑 Andhera On",darkOff:"🌑 Andhera Off",how:"❓ Kaise Khelain",
-levels:"⬅ Level",restart:"Dobara Shuru",challenge:"⚔️ Dost ko Challenge",moves:"Chaalain",timeWord:"Waqt",record:"🏆 Record",
-levelWord:"Level",won:"🎉 Jeet gaye! ",newRecord:" 🏆 Naya Record!",next:"Agla Level ▶",share:"💬 WhatsApp pe bhejo",
-challengeBtn:"⚔️ Challenge",photo:"📸 Jeet ki Tasveer",timeUp:"Waqt khatam! ⏰",movesUp:"Chaalain khatam! 😅",tryAgain:" Dobara Shuru dabao.",
-reward:"🎁 Roz ka inaam: ",reward2:"Lagatar ",reward3:" din, kal aur zyada milega!",thanks:"Shukriya 🎉",
-hintOut:"Hint khatam! 🪙 20 sikkon se aur lo.",coinsLow:"Sikke kam hain! Abhi 🪙 ",coinsLow2:" hain, jeetne pe milte hain.",
-needStars:" rang ke liye ",needStars2:" star chahiye, abhi ",needStars3:" hain.",needCoins:" ke liye 🪙 ",needCoins2:" chahiye, abhi ",
-nameOk:"Theek hai ",nameOk2:"! Ab share me tumhara naam aayega.",nameEmpty:"Naam khali hai.",
-installHelp:"Browser ke menu ⋮ me ja ke 'Add to Home screen' dabao.",newBadge:"🎉 Naya Tamgha: ",
-challengeMsg:" ne ",challengeMsg2:" chaalon me kiya tha, is se kam karo!",
-challengeWin:"<br>⚔️ Challenge jeet gaye! ",challengeWin2:" ke ",challengeWin3:" se kam, ",challengeWin4:" chaalain!",
-challengeDraw:"<br>⚔️ Barabar! Dono ki ",challengeDraw2:" chaalain.",
-challengeLose:"<br>⚔️ ",challengeLose2:" jeeta, us ki ",challengeLose3:" thi, tumhari ",challengeLose4:"."},
-en:{subtitle:"Light the Lamps",help:"Tap a wire to rotate it. Carry the power from ⚡ to every lamp 🪔 and you win!<br>🔒 tiles do not rotate, they are already correct.",
-understood:"Got it 👍",namePh:"Write your name",saveName:"Save Name",streak:"🔥 Daily streak: ",days:" days",
-daily:"📅 Daily Special Level",totalStars:"Total Stars: ⭐ ",coins:"Coins: 🪙 ",badges:"Badges:",
-shop:"Change your lamp, buy with coins:",wearing:"Equipped ✓",wear:"Equip",
-themes:"Change colors, unlock with stars:",install:"📲 Install on phone",soundOn:"🔊 Sound On",soundOff:"🔇 Sound Off",
-musicOn:"🎵 Music On",musicOff:"🎵 Music Off",darkOn:"🌑 Dark Mode On",darkOff:"🌑 Dark Mode Off",how:"❓ How to Play",
-levels:"⬅ Levels",restart:"Restart",challenge:"⚔️ Challenge a Friend",moves:"Moves",timeWord:"Time",record:"🏆 Record",
-levelWord:"Level",won:"🎉 You Won! ",newRecord:" 🏆 New Record!",next:"Next Level ▶",share:"💬 Send on WhatsApp",
-challengeBtn:"⚔️ Challenge",photo:"📸 Win Picture",timeUp:"Time up! ⏰",movesUp:"Out of moves! 😅",tryAgain:" Press Restart.",
-reward:"🎁 Daily reward: ",reward2:"Day ",reward3:" in a row, more tomorrow!",thanks:"Thanks 🎉",
-hintOut:"No hints left! Get more for 🪙 20.",coinsLow:"Not enough coins! You have 🪙 ",coinsLow2:", win levels to earn more.",
-needStars:" color needs ",needStars2:" stars, you have ",needStars3:".",needCoins:" needs 🪙 ",needCoins2:", you have ",
-nameOk:"Okay ",nameOk2:"! Your name will appear in shares.",nameEmpty:"Name is empty.",
-installHelp:"Open the browser menu ⋮ and tap 'Add to Home screen'.",newBadge:"🎉 New Badge: ",
-challengeMsg:" did it in ",challengeMsg2:" moves, do it in fewer!",
-challengeWin:"<br>⚔️ Challenge won! Fewer than ",challengeWin2:"'s ",challengeWin3:", you did ",challengeWin4:" moves!",
-challengeDraw:"<br>⚔️ Draw! Both took ",challengeDraw2:" moves.",
-challengeLose:"<br>⚔️ ",challengeLose2:" wins, theirs was ",challengeLose3:", yours ",challengeLose4:"."}
-};
-function s(k){ return L[save.lang][k]; }
-
-const AREAS={
-ur:["🏘️ Mohalla","🛍️ Bazaar","🌳 Bagh","🌊 Nehar","⛰️ Pahar","🏰 Qila","🏜️ Sehra","🌅 Samandar","🌙 Chaand Nagar","☁️ Aasmaan"],
-en:["🏘️ Neighborhood","🛍️ Bazaar","🌳 Garden","🌊 Canal","⛰️ Mountain","🏰 Fort","🏜️ Desert","🌅 Sea","🌙 Moon Town","☁️ Sky"]};
-function areaName(lv){ return AREAS[save.lang][Math.floor((lv-1)/10)]; }
-function areaLevel(lv){ return ((lv-1)%10)+1; }
-
-function applyLang(){
-  document.getElementById("langBtn").textContent=save.lang==="ur"?"EN":"اردو";
-  document.getElementById("subtitle").textContent=s("subtitle");
-  document.getElementById("helpText").innerHTML=s("help");
-  document.getElementById("btnUnderstood").textContent=s("understood");
-  document.getElementById("nameInput").placeholder=s("namePh");
-  document.getElementById("btnSaveName").textContent=s("saveName");
-  document.getElementById("installBtn").textContent=s("install");
-  document.getElementById("sndBtn").textContent=soundOn?s("soundOn"):s("soundOff");
-  document.getElementById("musicBtn").textContent=save.music?s("musicOn"):s("musicOff");
-  document.getElementById("darkBtn").textContent=save.dark?s("darkOn"):s("darkOff");
-  document.getElementById("btnHow").textContent=s("how");
-  document.getElementById("btnLevels").textContent=s("levels");
-  document.getElementById("btnRestart").textContent=s("restart");
-  document.getElementById("btnChallenge").textContent=s("challenge");
-  document.getElementById("hintBtn").textContent="💡 Hint ("+(hints||3)+")";
-}
-function toggleLang(){
-  save.lang=save.lang==="ur"?"en":"ur";
-  saveGame(); sndClick(); applyLang();
-  if(document.getElementById("gamePage").style.display!=="none") draw();
-  else showMenu();
-}
-function toggleDark(){
-  save.dark=!save.dark; saveGame(); sndClick(); applyLang();
-}
-function saveName(){
-  save.name=document.getElementById("nameInput").value.trim();
-  saveGame(); sndClick();
-  alert(save.name?(s("nameOk")+save.name+s("nameOk2")):s("nameEmpty"));
-}
-
-const SKINS=[
- {emoji:"🪔",ur:"Chiragh",en:"Lamp",cost:0},
- {emoji:"🏮",ur:"Laltain",en:"Lantern",cost:50},
- {emoji:"🕯️",ur:"Mombatti",en:"Candle",cost:100},
- {emoji:"💡",ur:"Bulb",en:"Bulb",cost:150},
- {emoji:"🔥",ur:"Aag",en:"Fire",cost:250}
-];
-function drawShop(){
-  const box=document.getElementById("shop");
-  box.innerHTML="<div>"+s("shop")+"</div>";
-  SKINS.forEach((sk,i)=>{
-    const owned=save.ownedSkins.includes(i);
-    const b=document.createElement("button");
-    b.className="skinBtn"+(save.skin===i?" selected":"");
-    b.innerHTML=sk.emoji+"<small>"+sk[save.lang]+"<br>"+(owned?(save.skin===i?s("wearing"):s("wear")):"🪙 "+sk.cost)+"</small>";
-    b.onclick=()=>{
-      if(owned){ save.skin=i; saveGame(); sndClick(); showMenu(); }
-      else if(save.coins>=sk.cost){
-        save.coins-=sk.cost; save.ownedSkins.push(i); save.skin=i;
-        saveGame(); sndCoin(); showMenu();
-      }else alert(sk[save.lang]+s("needCoins")+sk.cost+s("needCoins2")+save.coins+".");
-    };
-    box.appendChild(b);
-  });
-}
-function badgeList(){
-  const done=Object.keys(save.stars).length;
-  const names={ur:["Pehli Jeet","10 Level","50 Level","50 Star","7 Din Silsila","200 Sikke"],
-               en:["First Win","10 Levels","50 Levels","50 Stars","7 Day Streak","200 Coins"]};
-  const icons=["🏅","🎖️","🏆","⭐","🔥","🪙"];
-  const gots=[done>=1,done>=10,done>=50,totalStars()>=50,streak()>=7||save.rewardStreak>=7,save.coins>=200];
-  const ids=["first","ten","fifty","stars50","streak7","coins200"];
-  return ids.map((id,i)=>({id:id,icon:icons[i],name:names[save.lang][i],got:gots[i]}));
-}
-function drawBadges(){
-  const box=document.getElementById("badges");
-  box.innerHTML="<div>"+s("badges")+"</div>";
-  badgeList().forEach(b=>{
-    const el=document.createElement("span");
-    el.className="badge "+(b.got?"got":"locked");
-    el.textContent=b.icon+" "+b.name;
-    box.appendChild(el);
-  });
-}
-function checkNewBadges(){
-  const now=badgeList().filter(b=>b.got);
-  const fresh=now.filter(b=>!save.badges.includes(b.id));
-  save.badges=now.map(b=>b.id);
-  return fresh;
-}
-
-(function(){
-  const cv=document.createElement("canvas"); cv.width=cv.height=512;
-  const x=cv.getContext("2d");
-  x.fillStyle="#0b1026"; x.fillRect(0,0,512,512);
-  x.font="340px serif"; x.textAlign="center"; x.textBaseline="middle";
-  x.fillText("🪔",256,276);
-  const icon=cv.toDataURL("image/png");
-  const link=document.createElement("link");
-  link.rel="apple-touch-icon"; link.href=icon; document.head.appendChild(link);
-  const man={name:"Jhony's Game",short_name:"Chiragh Jalao",start_url:LINK,
-    display:"standalone",background_color:"#0b1026",theme_color:"#0b1026",
-    icons:[{src:icon,sizes:"512x512",type:"image/png"}]};
-  const m=document.createElement("link");
-  m.rel="manifest";
-  m.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/json"}));
-  document.head.appendChild(m);
-})();
-let installEvent=null;
-window.addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault(); installEvent=e;
-  document.getElementById("installBtn").style.display="inline-block";
-});
-function installApp(){
-  if(installEvent) installEvent.prompt();
-  else alert(s("installHelp"));
-}
-
-const THEMES=[
- {ur:"Neela",en:"Blue",need:0,bg:"#0b1026",tile:"#1a2145",border:"#39406e",accent:"#ffd54f",wireOff:"#5a6396"},
- {ur:"Hara",en:"Green",need:10,bg:"#06231a",tile:"#0e3a2a",border:"#1f6b4d",accent:"#7dffb0",wireOff:"#4d8a6d"},
- {ur:"Gulabi",en:"Pink",need:25,bg:"#2b0a24",tile:"#47153c",border:"#7d2a68",accent:"#ff9de2",wireOff:"#96507f"},
- {ur:"Sunehra",en:"Golden",need:50,bg:"#2a1d03",tile:"#4a3408",border:"#8a6414",accent:"#ffe082",wireOff:"#a07f3a"}
-];
-function totalStars(){ return Object.values(save.stars).reduce((a,b)=>a+b,0); }
-function applyTheme(i){
-  const t=THEMES[i],r=document.documentElement.style;
-  r.setProperty("--bg",t.bg); r.setProperty("--tile",t.tile);
-  r.setProperty("--border",t.border); r.setProperty("--accent",t.accent);
-  r.setProperty("--wireOff",t.wireOff);
-}
-function drawThemes(){
-  const box=document.getElementById("themes");
-  box.innerHTML="<div>"+s("themes")+"</div>";
-  THEMES.forEach((t,i)=>{
-    const locked=totalStars()<t.need;
-    const b=document.createElement("button");
-    b.className="themeBtn"+(locked?" locked":"");
-    b.style.background=t.tile; b.style.borderColor=t.accent;
-    b.textContent=locked?"🔒":"🎨";
-    b.onclick=()=>{
-      if(locked){ alert(t[save.lang]+s("needStars")+t.need+s("needStars2")+totalStars()+s("needStars3")); return; }
-      save.theme=i; saveGame(); applyTheme(i); sndClick(); showMenu();
-    };
-    box.appendChild(b);
-  });
-}
-function dateKey(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
-function todayKey(){ return dateKey(new Date()); }
-function streak(){
-  let n=0; const d=new Date();
-  if(!save.daily[dateKey(d)]) d.setDate(d.getDate()-1);
-  while(save.daily[dateKey(d)]){ n++; d.setDate(d.getDate()-1); }
-  return n;
-}
-function dailyReward(){
-  const today=todayKey();
-  if(save.lastReward===today) return;
-  const y=new Date(); y.setDate(y.getDate()-1);
-  save.rewardStreak=(save.lastReward===dateKey(y))?save.rewardStreak+1:1;
-  const got=Math.min(save.rewardStreak*10,70);
-  save.coins+=got;
-  save.lastReward=today;
-  saveGame();
-  const box=document.getElementById("reward");
-  box.style.display="block";
-  box.innerHTML=s("reward")+"<b>+🪙 "+got+"</b><br>"+
-    s("reward2")+save.rewardStreak+s("reward3")+
-    '<br><button class="big" onclick="this.parentElement.style.display=\'none\';sndCoin()">'+s("thanks")+'</button>';
-}
-function seeded(seed){
-  return function(){
-    seed|=0; seed=seed+0x6D2B79F5|0;
-    let t=Math.imul(seed^seed>>>15,1|seed);
-    t=t+Math.imul(t^t>>>7,61|t)^t;
-    return ((t^t>>>14)>>>0)/4294967296;
-  };
-}
-function showHelp(){ document.getElementById("help").style.display="block"; }
-function closeHelp(){
-  document.getElementById("help").style.display="none";
-  save.seenHelp=true; saveGame(); sndClick();
-}
-function beep(freq,dur,type,delay,vol){
-  if(!soundOn) return;
-  if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
-  if(audio.state==="suspended") audio.resume();
-  const t=audio.currentTime+(delay||0);
-  const o=audio.createOscillator(),g=audio.createGain();
-  o.type=type||"sine"; o.frequency.value=freq;
-  g.gain.setValueAtTime(vol||0.18,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(g); g.connect(audio.destination);
-  o.start(t); o.stop(t+dur);
-}
-function sndClick(){ beep(600,0.07,"square"); }
-function sndLamp(){ beep(1046,0.18,"sine"); beep(1568,0.25,"sine",0.08); }
-function sndWin(){ [523,659,784,1046,1318].forEach((f,i)=>beep(f,0.3,"triangle",i*0.13)); }
-function sndLose(){ [392,330,262,196].forEach((f,i)=>beep(f,0.3,"sawtooth",i*0.16)); }
-function sndTick(){ beep(1200,0.05,"square"); }
-function sndCoin(){ beep(1568,0.1,"square"); beep(2093,0.2,"square",0.09); }
-function sndLock(){ beep(220,0.12,"square"); }
-function toggleSound(){
-  soundOn=!soundOn; applyLang();
-  if(soundOn) sndClick();
-}
-function startMusic(){
-  stopMusic();
-  const notes=[262,330,392,440,392,330,294,330];
-  musicTimer=setInterval(()=>{
-    if(save.music) beep(notes[musicStep%notes.length],0.55,"sine",0,0.045);
-    musicStep++;
-  },620);
-}
-function stopMusic(){ if(musicTimer) clearInterval(musicTimer); musicTimer=null; }
-function toggleMusic(){
-  save.music=!save.music; saveGame(); applyLang();
-  if(save.music){ sndClick(); startMusic(); } else stopMusic();
-}
-document.addEventListener("click",function once(){
-  if(save.music&&!musicTimer) startMusic();
-},{once:true});
-
-function confetti(){
-  const colors=["#ffd54f","#ff8a3d","#25d366","#4fc3f7","#ff9de2"];
-  for(let i=0;i<90;i++){
-    const el=document.createElement("div");
-    el.className="confetti";
-    el.style.left=Math.random()*100+"vw";
-    el.style.background=colors[i%colors.length];
-    el.style.animationDuration=(1.6+Math.random()*1.6)+"s";
-    el.style.animationDelay=(Math.random()*0.5)+"s";
-    document.body.appendChild(el);
-    setTimeout(()=>el.remove(),3800);
-  }
-  if(navigator.vibrate) navigator.vibrate([120,60,120,60,250]);
-}
-function showMenu(){
-  clearInterval(timer);
-  challengeMode=false;
-  document.getElementById("gamePage").style.display="none";
-  document.getElementById("menuPage").style.display="block";
-  document.getElementById("nameInput").value=save.name;
-  applyLang();
-  if(!save.seenHelp) showHelp();
-  dailyReward();
-  const st=streak();
-  document.getElementById("streak").textContent=
-    st>0?s("streak")+st+s("days"):"";
-  const dst=save.daily[todayKey()]||0;
-  document.getElementById("dailyBtn").textContent=
-    s("daily")+(dst?"  "+"⭐".repeat(dst):"");
-  const box=document.getElementById("levels"); box.innerHTML="";
+function dailyLevel(){let d=new Date();return (d.getDate()+d.getMonth()*31)%TOTAL+1}
+function saveName(){let n=document.getElementById('name').value.trim();
+  if(n){localStorage.setItem('cj_name',n);showHome()}}
+function showHome(){
+  let n=localStorage.getItem('cj_name');
+  document.getElementById('hello').innerText=n?('Assalam o Alaikum, '+n+'! 👋'):'';
+  let box=document.getElementById('levels');box.innerHTML='';
   for(let i=1;i<=TOTAL;i++){
-    if(areaLevel(i)===1){
-      const h=document.createElement("div");
-      h.className="area"; h.textContent=areaName(i);
-      box.appendChild(h);
-    }
-    const st2=save.stars[i]||0;
-    const b=document.createElement("button");
-    const locked=i>save.unlocked;
-    b.className="lv"+(locked?" locked":"")+(st2?" done":"");
-    b.innerHTML=(locked?"🔒":areaLevel(i))+"<small>"+"⭐".repeat(st2)+"☆".repeat(3-st2)+"</small>"+
-      (save.records[i]?"<small>🏆 "+save.records[i]+"</small>":"");
-    if(!locked) b.onclick=()=>{ sndClick(); start(i); };
+    let b=document.createElement('button');
+    if(i<=unlocked){b.innerHTML=i+(stars[i]?'<br><small>'+'⭐'.repeat(stars[i])+'</small>':'');
+      b.onclick=()=>start(i);}
+    else{b.innerHTML='🔒';b.className='lock';}
     box.appendChild(b);
   }
-  document.getElementById("totalStars").textContent=
-    s("totalStars")+totalStars()+" / "+(TOTAL*3)+"   •   "+s("coins")+save.coins;
-  drawBadges();
-  drawShop();
-  drawThemes();
 }
-function startDaily(){
-  sndClick(); dailyMode=true; challengeMode=false;
-  const d=new Date();
-  currentSeed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-  rng=seeded(currentSeed);
-  begin(6);
-}
-function start(lv,seed){
-  dailyMode=false; level=lv;
-  currentSeed=seed||Math.floor(Math.random()*1000000000);
-  rng=seeded(currentSeed);
-  begin(Math.min(3+Math.floor((lv-1)/4),8));
-}
-function restart(){
-  if(dailyMode) startDaily();
-  else start(level,currentSeed);
-}
-function shareChallenge(){
-  const who=save.name||(save.lang==="en"?"Friend":"Dost");
-  const myMoves=moves>0?moves:(myRecord()||"?");
-  const url=LINK+"?c="+currentSeed+"&l="+level+"&m="+myMoves+"&n="+encodeURIComponent(who);
-  const text=save.lang==="en"
-    ?"⚔️ Challenge from "+who+"! I did "+areaName(level)+" Level "+areaLevel(level)+" in "+myMoves+" moves in Jhony's Game. Same board, beat that! "+url
-    :"⚔️ "+who+" ka challenge! Jhony's Game me "+areaName(level)+" Level "+areaLevel(level)+" maine "+myMoves+" chaalon me kiya. Wahi board hai, is se kam me kar ke dikhao! "+url;
-  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
-}
-function begin(sz){
-  over=false; moves=0; size=sz; hints=3; history=[];
-  document.getElementById("menuPage").style.display="none";
-  document.getElementById("gamePage").style.display="block";
-  applyLang();
-  maxMoves=size*size*2;
-  time=45+size*15;
-  makeBoard();
-  clearInterval(timer);
-  timer=setInterval(()=>{
-    if(!over){
-      time--; drawInfo();
-      if(time<=10&&time>0) sndTick();
-      if(time<=0) lose(s("timeUp"));
+function goHome(){document.getElementById('game').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');showHome()}
+
+function seedRand(s){return function(){s=(s*9301+49297)%233280;return s/233280}}
+function makeLevel(lv){
+  cols=rows=lv<4?4:lv<9?5:lv<15?6:7;
+  let rnd=seedRand(lv*777+13);
+  let y=Math.floor(rnd()*rows),path=[[y,0]];
+  while(path[path.length-1][1]<cols-1){
+    let cy=path[path.length-1][0],cx=path[path.length-1][1];
+    if(rnd()<0.35){let ny=cy+(rnd()<0.5?-1:1);
+      if(ny>=0&&ny<rows&&!path.some(p=>p[0]==ny&&p[1]==cx)){path.push([ny,cx]);continue}}
+    path.push([cy,cx+1]);
+  }
+  grid=[];lamps=[];
+  for(let r=0;r<rows;r++){grid.push([]);
+    for(let c=0;c<cols;c++){
+      let t=['straight','elbow','tee'][Math.floor(rnd()*3)];
+      grid[r].push({type:t,rot:Math.floor(rnd()*4),on:false,lamp:false});
+    }}
+  path.forEach((p,i)=>{
+    let need=[];
+    if(i==0)need.push(3);
+    else need.push(dirTo(p,path[i-1]));
+    if(i==path.length-1)need.push(1);
+    else need.push(dirTo(p,path[i+1]));
+    if(lv>5&&i==Math.floor(path.length/2)&&need.length==2)
+      need.push([0,1,2,3].find(d=>!need.includes(d)));
+    let cell=fit(need);
+    cell.rot=(cell.rot+1+Math.floor(rnd()*3))%4; // scramble
+    grid[p[0]][p[1]]=cell;
+    if(i==path.length-1||(lv>5&&i==Math.floor(path.length/2))){
+      cell.lamp=true;lamps.push(p);
     }
-  },1000);
-  document.getElementById("msg").textContent=
-    challengeMode?("⚔️ "+challenger+s("challengeMsg")+challengeTarget+s("challengeMsg2")):"";
+  });
+}
+function dirTo(a,b){if(b[0]<a[0])return 0;if(b[1]>a[1])return 1;if(b[0]>a[0])return 2;return 3}
+function fit(need){
+  for(let t in TYPES)for(let rot=0;rot<4;rot++){
+    let ops=TYPES[t].map(d=>(d+rot)%4);
+    if(ops.length==need.length&&need.every(d=>ops.includes(d)))
+      return{type:t,rot:rot,on:false,lamp:false};
+  }
+  return{type:'tee',rot:0,on:false,lamp:false};
+}
+function openings(cell){return TYPES[cell.type].map(d=>(d+cell.rot)%4)}
+
+function start(lv){
+  if(lv>TOTAL)lv=1;
+  cur=lv;moves=0;makeLevel(lv);
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  document.getElementById('title').innerText='Level '+lv;
+  document.getElementById('next').classList.add('hidden');
+  document.getElementById('msg').innerText='';
   draw();
 }
-function makeBoard(){
-  const n=size, seen=Array.from({length:n},()=>Array(n).fill(false));
-  tiles=Array.from({length:n},()=>Array.from({length:n},()=>({base:[0,0,0,0],turns:0,locked:false})));
-  const stack=[[Math.floor(n/2),Math.floor(n/2)]];
-  seen[stack[0][0]][stack[0][1]]=true;
-  while(stack.length){
-    const [r,c]=stack[stack.length-1];
-    const opts=[0,1,2,3].filter(d=>{
-      const nr=r+D[d][0],nc=c+D[d][1];
-      return nr>=0&&nc>=0&&nr<n&&nc<n&&!seen[nr][nc];
-    });
-    if(!opts.length){ stack.pop(); continue; }
-    const d=opts[Math.floor(rng()*opts.length)];
-    const nr=r+D[d][0],nc=c+D[d][1];
-    tiles[r][c].base[d]=1;
-    tiles[nr][nc].base[(d+2)%4]=1;
-    seen[nr][nc]=true;
-    stack.push([nr,nc]);
-  }
-  const sr=Math.floor(n/2),sc=Math.floor(n/2);
-  tiles.forEach((row,r)=>row.forEach((t,c)=>{
-    t.source=(r===sr&&c===sc);
-    t.lamp=!t.source&&t.base.reduce((a,b)=>a+b,0)===1;
-    t.turns=Math.floor(rng()*4);
-  }));
-  if(dailyMode||level>5){
-    const cand=[];
-    tiles.forEach((row,r)=>row.forEach((t,c)=>{ if(!t.source) cand.push(t); }));
-    for(let i=cand.length-1;i>0;i--){
-      const j=Math.floor(rng()*(i+1));
-      const tmp=cand[i]; cand[i]=cand[j]; cand[j]=tmp;
-    }
-    const count=Math.max(1,Math.floor(n*n*0.15));
-    cand.slice(0,count).forEach(t=>{ t.locked=true; t.turns=0; });
-  }
-  if(powered().every(x=>x)){ currentSeed+=7; rng=seeded(currentSeed); makeBoard(); }
-}
-function conn(t){
-  const rot=((t.turns%4)+4)%4;
-  return [0,1,2,3].map(d=>t.base[(d-rot+8)%4]);
-}
-function isCorrect(t){ return conn(t).join()===t.base.join(); }
-function useHint(){
-  if(over) return;
-  if(hints<=0){ alert(s("hintOut")); return; }
-  const wrong=[];
-  tiles.forEach((row,r)=>row.forEach((t,c)=>{ if(!t.locked&&!isCorrect(t)) wrong.push([r,c]); }));
-  if(!wrong.length) return;
-  const [r,c]=wrong[Math.floor(Math.random()*wrong.length)];
-  history.push({r:r,c:c,turns:tiles[r][c].turns,moves:moves});
-  const t=tiles[r][c];
-  t.turns+= (4-(((t.turns%4)+4)%4))%4 || 4;
-  hints--; moves++;
-  applyLang();
-  sndLamp(); draw(); checkEnd();
-}
-function buyHint(){
-  if(save.coins<20){ alert(s("coinsLow")+save.coins+s("coinsLow2")); return; }
-  save.coins-=20; hints++; saveGame(); sndCoin();
-  applyLang(); drawInfo();
-}
-function undo(){
-  if(over||!history.length) return;
-  const h=history.pop();
-  tiles[h.r][h.c].turns=h.turns;
-  moves=h.moves;
-  sndClick(); draw();
-}
-function powered(){
-  const n=size,on=Array(n*n).fill(false);
-  const sr=Math.floor(n/2),sc=Math.floor(n/2);
-  const q=[[sr,sc]]; on[sr*n+sc]=true;
-  while(q.length){
-    const [r,c]=q.shift(),cn=conn(tiles[r][c]);
-    for(let d=0;d<4;d++){
-      if(!cn[d]) continue;
-      const nr=r+D[d][0],nc=c+D[d][1];
-      if(nr<0||nc<0||nr>=n||nc>=n||on[nr*n+nc]) continue;
-      if(conn(tiles[nr][nc])[(d+2)%4]){ on[nr*n+nc]=true; q.push([nr,nc]); }
-    }
-  }
-  return on;
-}
-function litCount(){
-  const on=powered(); let lamps=0,lit=0;
-  tiles.forEach((row,r)=>row.forEach((t,c)=>{
-    if(t.lamp){ lamps++; if(on[r*size+c]) lit++; }
-  }));
-  return {lamps:lamps,lit:lit};
-}
-function myRecord(){
-  return dailyMode?save.dailyRecord[todayKey()]:save.records[level];
-}
-function drawInfo(){
-  const rec=myRecord();
-  document.getElementById("info").textContent=
-    (dailyMode?s("daily"):areaName(level)+" "+s("levelWord")+" "+areaLevel(level))+
-    "  •  "+s("moves")+": "+moves+"/"+maxMoves+"  •  "+s("timeWord")+": "+time+"s"+
-    "  •  🪙 "+save.coins+(rec?"  •  "+s("record")+": "+rec:"");
-}
 function draw(){
-  drawInfo();
-  const on=powered(),g=document.getElementById("grid");
-  g.className=save.dark?"dark":"";
-  const accent=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-  const wireOff=getComputedStyle(document.documentElement).getPropertyValue("--wireOff").trim();
-  g.style.gridTemplateColumns="repeat("+size+",1fr)";
-  g.innerHTML="";
-  tiles.forEach((row,r)=>row.forEach((t,c)=>{
-    const b=document.createElement("button");
-    b.className="tile"+(on[r*size+c]?" lit":"")+(t.locked?" lockedTile":"");
-    const col=on[r*size+c]?accent:wireOff;
-    let lines="";
-    const pts=[[50,0],[100,50],[50,100],[0,50]];
-    t.base.forEach((v,d)=>{ if(v) lines+='<line x1="50" y1="50" x2="'+pts[d][0]+'" y2="'+pts[d][1]+'" stroke="'+col+'" stroke-width="11" stroke-linecap="round"/>'; });
-    const icon=t.source?'<div class="icon on">⚡</div>'
-      :t.lamp?'<div class="icon '+(on[r*size+c]?"on":"off")+'">'+SKINS[save.skin].emoji+'</div>':"";
-    b.innerHTML='<svg viewBox="0 0 100 100" style="transform:rotate('+(t.turns*90)+'deg)">'+lines+'<circle cx="50" cy="50" r="8" fill="'+col+'"/></svg>'+
-      icon+(t.locked?'<div class="lockBadge">🔒</div>':"");
-    b.onclick=()=>{
-      if(over) return;
-      if(t.locked){
-        sndLock();
-        if(navigator.vibrate) navigator.vibrate(60);
-        b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
-        return;
+  // power flow
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)grid[r][c].on=false;
+  let q=[];
+  for(let r=0;r<rows;r++)if(openings(grid[r][0]).includes(3)){grid[r][0].on=true;q.push([r,0])}
+  while(q.length){
+    let [r,c]=q.shift();
+    openings(grid[r][c]).forEach(d=>{
+      let nr=r+DIRS[d][0],nc=c+DIRS[d][1];
+      if(nr<0||nc<0||nr>=rows||nc>=cols)return;
+      if(!grid[nr][nc].on&&openings(grid[nr][nc]).includes((d+2)%4)){
+        grid[nr][nc].on=true;q.push([nr,nc]);
       }
-      const pehle=litCount().lit;
-      history.push({r:r,c:c,turns:t.turns,moves:moves});
-      t.turns++; moves++;
-      const svg=b.querySelector("svg");
-      svg.style.transform="rotate("+(t.turns*90)+"deg)";
-      setTimeout(draw,260);
-      drawInfo();
-      if(litCount().lit>pehle) sndLamp(); else sndClick();
-      checkEnd();
-    };
-    g.appendChild(b);
-  }));
-}
-function checkEnd(){
-  const ab=litCount();
-  if(ab.lit===ab.lamps) setTimeout(win,280);
-  else if(moves>=maxMoves) lose(s("movesUp"));
-}
-function shareBtn(stars){
-  const who=save.name||(save.lang==="en"?"I":"Maine");
-  const what=dailyMode?(save.lang==="en"?"today's daily level":"aaj ka khaas level")
-    :areaName(level)+" "+s("levelWord")+" "+areaLevel(level);
-  const text=save.lang==="en"
-    ?"🪔 "+who+" won "+what+" in Jhony's Game in "+moves+" moves, "+"⭐".repeat(stars)+"! Can you? "+LINK
-    :"🪔 "+(save.name?save.name+" ne":"Maine")+" Jhony's Game me "+what+" "+moves+" chaalon me jeeta, "+"⭐".repeat(stars)+" mile! Tum kar sakte ho? "+LINK;
-  return '<br><a href="https://wa.me/?text='+encodeURIComponent(text)+'" target="_blank">'+
-    '<button class="big share">'+s("share")+'</button></a>'+
-    ' <button class="big challenge" onclick="shareChallenge()">'+s("challengeBtn")+'</button>'+
-    ' <button class="big" onclick="makeCard()">'+s("photo")+'</button>';
-}
-function makeCard(){
-  const cv=document.createElement("canvas"); cv.width=cv.height=1080;
-  const x=cv.getContext("2d");
-  x.fillStyle="#0b1026"; x.fillRect(0,0,1080,1080);
-  x.strokeStyle="#ffd54f"; x.lineWidth=14; x.strokeRect(40,40,1000,1000);
-  x.textAlign="center";
-  x.font="300px serif"; x.fillText(SKINS[save.skin].emoji,540,380);
-  x.fillStyle="#ffd54f"; x.font="bold 92px sans-serif";
-  x.fillText("Jhony's Game",540,540);
-  x.fillStyle="#ffffff"; x.font="64px sans-serif";
-  const what=dailyMode?s("daily"):areaName(level)+" "+s("levelWord")+" "+areaLevel(level);
-  x.fillText(what,540,640);
-  x.font="110px sans-serif"; x.fillText("⭐".repeat(lastStars)+"☆".repeat(3-lastStars),540,780);
-  x.font="58px sans-serif";
-  x.fillText((save.name?save.name+"  •  ":"")+moves+" "+s("moves"),540,880);
-  x.fillStyle="#aab3e0"; x.font="40px sans-serif";
-  x.fillText("saqib4049766.github.io/Chirag-Jalao",540,970);
-  const img=document.createElement("img");
-  img.src=cv.toDataURL("image/png");
-  document.getElementById("msg").appendChild(document.createElement("br"));
-  document.getElementById("msg").appendChild(img);
-  cv.toBlob(function(blob){
-    const file=new File([blob],"jhonys-game.png",{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],title:"Jhony's Game"}).catch(function(){});
-    }else{
-      const a=document.createElement("a");
-      a.href=URL.createObjectURL(blob); a.download="jhonys-game.png"; a.click();
-    }
-  });
-  sndCoin();
-}
-function win(){
-  if(over) return;
-  over=true; clearInterval(timer); sndWin(); confetti(); draw();
-  let stars=1;
-  if(moves<=size*size) stars=3;
-  else if(moves<=size*size*1.5) stars=2;
-  lastStars=stars;
-  const got=stars*10;
-  save.coins+=got;
-  const oldRec=myRecord();
-  const newRec=!oldRec||moves<oldRec;
-  let extra=newRec?s("newRecord"):"";
-  if(challengeMode){
-    extra+=moves<challengeTarget?(s("challengeWin")+challenger+s("challengeWin2")+challengeTarget+s("challengeWin3")+moves+s("challengeWin4"))
-      :moves===challengeTarget?(s("challengeDraw")+moves+s("challengeDraw2"))
-      :(s("challengeLose")+challenger+s("challengeLose2")+challengeTarget+s("challengeLose3")+moves+s("challengeLose4"));
+    });
   }
-  if(dailyMode){
-    if(stars>(save.daily[todayKey()]||0)) save.daily[todayKey()]=stars;
-    if(newRec) save.dailyRecord[todayKey()]=moves;
-  }else{
-    if(stars>(save.stars[level]||0)) save.stars[level]=stars;
-    if(newRec) save.records[level]=moves;
-    if(level>=save.unlocked&&level<TOTAL) save.unlocked=level+1;
+  document.getElementById('moves').innerText=moves;
+  let board=document.getElementById('board');
+  board.style.gridTemplateColumns='repeat('+cols+',auto)';
+  board.innerHTML='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    let cell=grid[r][c],div=document.createElement('div');
+    div.className='cell'+(cell.on?' on':'');
+    openings(cell).forEach(d=>{
+      let p=document.createElement('div');p.className='pipe p'+d;div.appendChild(p);
+    });
+    let ctr=document.createElement('div');ctr.className='ctr';div.appendChild(ctr);
+    if(cell.lamp){let s=document.createElement('span');s.className='icon';
+      s.innerText='🪔';div.appendChild(s);}
+    if(c==0&&cell.on){let s=document.createElement('span');s.className='icon';
+      s.innerText='⚡';div.appendChild(s);}
+    div.onclick=()=>{cell.rot=(cell.rot+1)%4;moves++;draw();checkWin()};
+    board.appendChild(div);
   }
-  const fresh=checkNewBadges();
-  if(fresh.length) extra+="<br>"+fresh.map(b=>s("newBadge")+b.icon+" "+b.name).join("<br>");
-  saveGame();
-  document.getElementById("msg").innerHTML=
-    s("won")+"⭐".repeat(stars)+" +🪙"+got+extra+
-    (dailyMode?' <button class="big" onclick="showMenu()">'+s("levels")+'</button>'
-      :' <button class="big" onclick="start(level+1)">'+s("next")+'</button>')+
-    shareBtn(stars);
 }
-function lose(m){
-  over=true; clearInterval(timer); sndLose();
-  if(navigator.vibrate) navigator.vibrate(200);
-  document.getElementById("msg").textContent=m+s("tryAgain");
-}
-applyTheme(save.theme);
-showMenu();
-(function(){
-  const p=new URLSearchParams(location.search);
-  if(p.get("c")){
-    challengeMode=true;
-    challenger=p.get("n")||"Dost";
-    challengeTarget=parseInt(p.get("m"))||0;
-    start(parseInt(p.get("l"))||1,parseInt(p.get("c")));
+function checkWin(){
+  if(lamps.every(p=>grid[p[0]][p[1]].on)){
+    let s=moves<=cols*2?3:moves<=cols*4?2:1;
+    stars[cur]=Math.max(stars[cur]||0,s);
+    localStorage.setItem('cj_stars',JSON.stringify(stars));
+    if(cur>=unlocked&&unlocked<TOTAL){unlocked=cur+1;
+      localStorage.setItem('cj_unlocked',unlocked);}
+    document.getElementById('msg').innerText='🎉 Level Complete! '+'⭐'.repeat(s);
+    document.getElementById('next').classList.remove('hidden');
   }
-})();
+}
+showHome();
 </script>
-<style>
-button{font-size:22px!important;padding:16px 34px!important;border-radius:16px!important;
-font-weight:bold!important;animation:pulse 1s infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
-#hint{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;
-background:rgba(0,0,0,.75);color:#ffd54f;padding:10px 18px;border-radius:14px;
-font-family:Arial;font-weight:bold;font-size:17px;text-align:center;pointer-events:none}
-</style>
-<div id="hint">🪔 Tap the lamps to light them all!</div>
-<script>
-<style>
-button{font-size:22px!important;padding:16px 34px!important;border-radius:16px!important;
-font-weight:bold!important;animation:pulse 1s infinite alternate}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
-#hint{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;
-background:rgba(0,0,0,.75);color:#ffd54f;padding:10px 18px;border-radius:14px;
-font-family:Arial;font-weight:bold;font-size:17px;text-align:center;pointer-events:none}
-</style>
-<div id="hint">🪔 Tap the lamps to light them all!</div>
-<script>
-setTimeout(()=>{let h=document.getElementById('hint');
-if(h)h.innerText='⭐ Light all lamps to win the level!'},6000);
-setTimeout(()=>{let h=document.getElementById('hint');if(h)h.remove()},14000);
-</script></body>
+</body>
 </html>
